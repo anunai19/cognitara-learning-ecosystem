@@ -12,7 +12,12 @@ export function Particles() {
         <span
           key={i}
           className="absolute bottom-[-10px] rounded-full bg-mint/60 shadow-glow"
-          style={{ left: `${d.left}%`, width: d.size, height: d.size, animation: `drift ${d.dur}s linear ${d.delay}s infinite` }}
+          style={{
+            left: `${d.left}%`,
+            width: d.size,
+            height: d.size,
+            animation: `drift ${d.dur}s linear ${d.delay}s infinite`,
+          }}
         />
       ))}
     </div>

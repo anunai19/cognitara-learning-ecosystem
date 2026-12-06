@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,12 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## COGNITARA architecture
+
+- Keep the demonstration entirely browser-side until the existing Flask API contracts are supplied; this prevents inventing backend or AI capabilities.
+- Store topic material and question banks in `src/lib/cognitara/content.ts`, with scoring in a pure sibling module; all learning styles must resolve real topic-specific content.
+- CognitaraProvider holds only transient learning-style preferences; data-dependent screens stay disconnected until actual Flask contracts are verified, with no fabricated student or result data.
+- Give each content area its own TanStack file route and share navigation at the root; pages remain directly addressable.

@@ -5,9 +5,15 @@ export const Route = createFileRoute("/approaches")({
   head: () => ({
     meta: [
       { title: "Learning Approaches — COGNITARA" },
-      { name: "description", content: "Conceptual, visual and practical learning for every weak concept." },
+      {
+        name: "description",
+        content: "Conceptual, visual and practical learning for every weak concept.",
+      },
       { property: "og:title", content: "Learning Approaches — COGNITARA" },
-      { property: "og:description", content: "Conceptual, visual and practical learning for every weak concept." },
+      {
+        property: "og:description",
+        content: "Conceptual, visual and practical learning for every weak concept.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

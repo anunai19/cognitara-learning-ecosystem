@@ -9,6 +9,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        forest:
+          "rounded-full bg-glow px-6 py-3 text-primary-foreground font-semibold hover:shadow-glow whitespace-normal h-auto",
+        bare: "p-0 h-auto whitespace-normal rounded-none [&_svg]:size-auto",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:

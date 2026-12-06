@@ -7,7 +7,10 @@ export const Route = createFileRoute("/features")({
       { title: "Features — COGNITARA" },
       { name: "description", content: "What the COGNITARA adaptive learning platform offers." },
       { property: "og:title", content: "Features — COGNITARA" },
-      { property: "og:description", content: "What the COGNITARA adaptive learning platform offers." },
+      {
+        property: "og:description",
+        content: "What the COGNITARA adaptive learning platform offers.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
