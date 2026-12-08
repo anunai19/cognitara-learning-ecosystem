@@ -16,6 +16,7 @@ import { Route as ApproachesRouteImport } from './routes/approaches'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as FeaturesRouteImport } from './routes/features'
+import { Route as HistoryRouteImport } from './routes/history'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -58,6 +59,11 @@ const FeaturesRoute = FeaturesRouteImport.update({
   path: '/features',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/assessment': typeof AssessmentRoute
   '/dashboard': typeof DashboardRoute
   '/features': typeof FeaturesRoute
+  '/history': typeof HistoryRoute
   '/how-it-works': typeof HowItWorksRoute
   '/learn': typeof LearnRoute
   '/onboarding': typeof OnboardingRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/assessment': typeof AssessmentRoute
   '/dashboard': typeof DashboardRoute
   '/features': typeof FeaturesRoute
+  '/history': typeof HistoryRoute
   '/how-it-works': typeof HowItWorksRoute
   '/learn': typeof LearnRoute
   '/onboarding': typeof OnboardingRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/assessment': typeof AssessmentRoute
   '/dashboard': typeof DashboardRoute
   '/features': typeof FeaturesRoute
+  '/history': typeof HistoryRoute
   '/how-it-works': typeof HowItWorksRoute
   '/learn': typeof LearnRoute
   '/onboarding': typeof OnboardingRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/dashboard'
     | '/features'
+    | '/history'
     | '/how-it-works'
     | '/learn'
     | '/onboarding'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/dashboard'
     | '/features'
+    | '/history'
     | '/how-it-works'
     | '/learn'
     | '/onboarding'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/dashboard'
     | '/features'
+    | '/history'
     | '/how-it-works'
     | '/learn'
     | '/onboarding'
@@ -191,6 +203,7 @@ export interface RootRouteChildren {
   AssessmentRoute: typeof AssessmentRoute
   DashboardRoute: typeof DashboardRoute
   FeaturesRoute: typeof FeaturesRoute
+  HistoryRoute: typeof HistoryRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LearnRoute: typeof LearnRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -250,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/how-it-works': {
       id: '/how-it-works'
       path: '/how-it-works'
@@ -303,6 +323,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssessmentRoute: AssessmentRoute,
   DashboardRoute: DashboardRoute,
   FeaturesRoute: FeaturesRoute,
+  HistoryRoute: HistoryRoute,
   HowItWorksRoute: HowItWorksRoute,
   LearnRoute: LearnRoute,
   OnboardingRoute: OnboardingRoute,

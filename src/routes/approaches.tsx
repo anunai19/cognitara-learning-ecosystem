@@ -7,12 +7,12 @@ export const Route = createFileRoute("/approaches")({
       { title: "Learning Approaches — COGNITARA" },
       {
         name: "description",
-        content: "Conceptual, visual and practical learning for every weak concept.",
+        content: "Visual, step-by-step and dry-run learning for every weak concept.",
       },
       { property: "og:title", content: "Learning Approaches — COGNITARA" },
       {
         property: "og:description",
-        content: "Conceptual, visual and practical learning for every weak concept.",
+        content: "Visual, step-by-step and dry-run learning for every weak concept.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

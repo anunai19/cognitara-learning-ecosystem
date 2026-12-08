@@ -3,14 +3,17 @@ import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { LogoMark } from "./Logo";
+import { ConnectionPill } from "./Api";
 
 const LINKS = [
   { to: "/", label: "Home" },
-  { to: "/how-it-works", label: "How It Works" },
-  { to: "/approaches", label: "Learning Approaches" },
-  { to: "/features", label: "Features" },
-  { to: "/about", label: "About" },
   { to: "/dashboard", label: "Dashboard" },
+  { to: "/topics", label: "Topics" },
+  { to: "/learn", label: "Learn" },
+  { to: "/practice", label: "Practice" },
+  { to: "/progress", label: "Progress" },
+  { to: "/history", label: "History" },
+  { to: "/about", label: "About" },
 ] as const;
 
 export function SiteNav() {
@@ -36,6 +39,7 @@ export function SiteNav() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <ConnectionPill />
           <Link
             to="/onboarding"
             className="hidden rounded-full bg-glow px-5 py-2 text-sm font-semibold text-primary-foreground transition-shadow hover:shadow-glow sm:inline-flex"
@@ -84,7 +88,7 @@ export function Footer() {
         <div className="flex items-center gap-2">
           <LogoMark className="size-6" /> COGNITARA — Intelligent Adaptive Learning Ecosystem
         </div>
-        <div>Academic PBL project · Frontend preview</div>
+        <div>Academic PBL project · Rule-based Flask engine</div>
       </div>
     </footer>
   );

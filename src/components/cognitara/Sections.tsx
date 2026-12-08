@@ -46,7 +46,7 @@ export const STAGES = [
   {
     n: "05",
     title: "Adaptive Learning Selection",
-    text: "Choose conceptual, visual or practical learning.",
+    text: "Choose visual, step-by-step or dry-run learning.",
     icon: Layers,
   },
   {
@@ -104,11 +104,11 @@ export function HowItWorks() {
   );
 }
 
-const ICONS: Record<Approach, typeof Brain> = { conceptual: Brain, visual: Eye, practical: Code2 };
+const ICONS: Record<Approach, typeof Brain> = { stepwise: Brain, visual: Eye, dryrun: Code2 };
 const ACCENT: Record<Approach, string> = {
-  conceptual: "from-primary/30",
+  stepwise: "from-primary/30",
   visual: "from-mint/25",
-  practical: "from-lime/25",
+  dryrun: "from-lime/25",
 };
 
 export function ApproachCard({
@@ -176,17 +176,17 @@ const FEATURES = [
   {
     icon: ClipboardCheck,
     title: "Topic-wise diagnostics",
-    text: "Multiple-choice assessments across Recursion, Lists, Loops and Functions.",
+    text: "Multiple-choice diagnostics covering every concept of each topic.",
   },
   {
     icon: Gauge,
     title: "Instant analysis",
-    text: "Overall and per-topic scores with strong and weak concepts highlighted.",
+    text: "Concept scores with anything below 70% flagged as weak, by transparent rules.",
   },
   {
     icon: BookOpen,
     title: "Topic-specific lessons",
-    text: "Each weak topic has real conceptual, visual and practical material.",
+    text: "Visual, step-by-step and dry-run views of each concept.",
   },
   {
     icon: Target,
@@ -196,12 +196,12 @@ const FEATURES = [
   {
     icon: LineChart,
     title: "Progress analytics",
-    text: "Charts for score trends, topic comparisons and practice accuracy.",
+    text: "Diagnostic-to-practice comparison for every concept.",
   },
   {
     icon: Sprout,
     title: "Built to grow",
-    text: "A front end ready to connect to the COGNITARA Flask backend.",
+    text: "Powered by the COGNITARA Flask rule engine and SQLite records.",
   },
 ];
 export function Features() {

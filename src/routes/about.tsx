@@ -21,7 +21,7 @@ function About() {
           <h2 className="text-lg font-semibold">Our idea</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Every learner is different. Instead of one fixed lesson, COGNITARA diagnoses first, then
-            teaches — conceptually, visually or practically.
+            teaches — visually, step by step or through dry runs.
           </p>
         </Panel>
         <Panel>
