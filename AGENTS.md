@@ -33,7 +33,10 @@ use the editor.
 
 ## COGNITARA architecture
 
-- Keep the demonstration entirely browser-side until the existing Flask API contracts are supplied; this prevents inventing backend or AI capabilities.
-- Store topic material and question banks in `src/lib/cognitara/content.ts`, with scoring in a pure sibling module; all learning styles must resolve real topic-specific content.
-- CognitaraProvider holds only transient learning-style preferences; data-dependent screens stay disconnected until actual Flask contracts are verified, with no fabricated student or result data.
-- Give each content area its own TanStack file route and share navigation at the root; pages remain directly addressable.
+- The existing Flask API is the only data source; never add mock, fallback or browser-stored results.
+- All Flask calls go through `src/lib/cognitara/api.ts` (CSRF fetch + `X-CSRF-Token`, `credentials: "include"`); base URL from `VITE_COGNITARA_API_URL`.
+- Flask data is fetched in the browser with React Query (`queries.ts`) because the Flask session cookie lives in the browser, not on the SSR worker.
+- Lesson content comes from `/api/concepts`; `content.ts` holds only approach metadata.
+- `/api/learning-approach` is not wired until its request/response contract is supplied.
+- CognitaraProvider holds only the transient approach preference.
+- Each content area has its own TanStack file route with `?topic=` in the URL; navigation is shared at the root.
