@@ -55,7 +55,7 @@ function Learn() {
               <TopicTabs
                 topics={topics}
                 value={sel}
-                onChange={(k) => void navigate({ to: ".", search: (p) => ({ ...p, topic: k, concept: undefined }) })}
+                onChange={(k) => void navigate({ to: ".", search: (p) => ({ ...(p.approach ? { approach: p.approach } : {}), topic: k }) })}
               />
               <Lesson topic={sel} approach={approach} concept={search.concept} />
             </>
