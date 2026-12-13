@@ -2,7 +2,7 @@
 // Shapes follow COGNITARA_API_REFERENCE.md exactly; nothing here invents data.
 
 export const API_BASE = (
-  (import.meta.env["VITE_COGNITARA_API_URL"] as string | undefined) ?? "http://127.0.0.1:5000"
+  (import.meta.env["VITE_COGNITARA_API_URL"] as string | undefined) ?? "https://cognitara-lxut.onrender.com"
 ).replace(/\/+$/, "");
 
 export class ApiError extends Error {
