@@ -153,6 +153,89 @@ export function ApproachCard({
   );
 }
 
+export function LearningTimeEvidence() {
+  return (
+    <section className="mx-auto max-w-7xl px-5 py-20">
+      <div className="mx-auto mb-12 max-w-3xl text-center">
+        <Eyebrow>The value of adaptive learning</Eyebrow>
+        <h2 className="text-3xl font-semibold sm:text-4xl">
+          Spend time learning what you <span className="text-glow">actually need.</span>
+        </h2>
+        <p className="mt-4 text-muted-foreground">
+          A real-world research example shows how a diagnostic-first learning path can reduce
+          repeated content and focus study time on knowledge gaps.
+        </p>
+      </div>
+
+      <div className="glass mx-auto max-w-5xl overflow-hidden p-6 sm:p-8">
+        <div className="mb-7 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime">Published research · 2026</p>
+            <h3 className="mt-2 text-xl font-semibold">Seven digital-skills modules</h3>
+            <p className="mt-1 text-sm text-muted-foreground">2,064 upper-secondary students · adaptive vs regular full-content paths</p>
+          </div>
+          <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-mint">47.76% less time in the adaptive group</span>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-background/40 p-5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-semibold">Regular full-content path</span>
+              <span className="font-display text-2xl font-semibold text-foreground">28h</span>
+            </div>
+            <div className="mt-4 h-5 overflow-hidden rounded-full bg-muted">
+              <div className="h-full w-full rounded-full bg-slate-400/80" />
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">Learners are assigned the complete sequence of course activities.</p>
+          </div>
+          <div className="rounded-2xl border border-primary/40 bg-primary/5 p-5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-semibold">Adaptive path</span>
+              <span className="font-display text-2xl font-semibold text-mint">14.6h</span>
+            </div>
+            <div className="mt-4 h-5 overflow-hidden rounded-full bg-muted">
+              <div className="h-full w-[52.24%] rounded-full bg-glow" />
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">Pre-test results unlock the activities learners need to work on.</p>
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl bg-background/50 p-4">
+            <p className="text-xs text-muted-foreground">Time saved</p>
+            <p className="mt-1 font-display text-2xl font-semibold text-lime">~13.4h</p>
+            <p className="text-xs text-muted-foreground">per learner across the full programme, derived from the reported reduction</p>
+          </div>
+          <div className="rounded-xl bg-background/50 p-4">
+            <p className="text-xs text-muted-foreground">Modules studied</p>
+            <p className="mt-1 font-display text-2xl font-semibold text-mint">7</p>
+            <p className="text-xs text-muted-foreground">ECDL / ICDL digital-skills modules</p>
+          </div>
+          <div className="rounded-xl bg-background/50 p-4">
+            <p className="text-xs text-muted-foreground">Study participants</p>
+            <p className="mt-1 font-display text-2xl font-semibold text-foreground">2,064</p>
+            <p className="text-xs text-muted-foreground">upper-secondary students</p>
+          </div>
+        </div>
+
+        <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
+          Important: these are results from the published study, not measured COGNITARA results.
+          Learning outcomes varied by module, so less time should not be treated as proof of equal mastery.
+          The 14.6h and 13.4h figures are calculated from the study's reported 28h full path and 47.76% time reduction.
+        </p>
+        <a
+          href="https://doi.org/10.1108/ITSE-12-2025-0370"
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-mint hover:underline"
+        >
+          Read the research paper <ArrowRight className="size-4" />
+        </a>
+      </div>
+    </section>
+  );
+}
+
 export function Approaches() {
   return (
     <section className="mx-auto max-w-7xl px-5 py-24">
