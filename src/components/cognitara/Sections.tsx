@@ -141,7 +141,7 @@ export function ApproachCard({
       </div>
     </>
   );
-  const cls = `glass lift relative block w-full overflow-hidden p-7 text-left ${selected ? "border-primary shadow-glow" : ""}`;
+  const cls = `glass lift relative flex h-auto min-h-[15rem] w-full flex-col items-start justify-start overflow-hidden whitespace-normal rounded-[var(--radius)] p-7 text-left ${selected ? "border-primary shadow-glow" : ""}`;
   return onSelect ? (
     <Button variant="bare" type="button" onClick={onSelect} aria-pressed={selected} className={cls}>
       {inner}
