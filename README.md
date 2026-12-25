@@ -1,90 +1,107 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:071A16,45:0B3D2E,100:10B981&height=190&section=header&text=COGNITARA&fontSize=58&fontColor=F0FFF7&fontAlignY=38&desc=Intelligent%20Adaptive%20Learning%20Ecosystem&descAlignY=60&descSize=16" width="100%" alt="Cognitara — Intelligent Adaptive Learning Ecosystem" />
-
-### ✦ Grow beyond your limits. Learn beyond the ordinary. ✦
-
-An adaptive learning experience designed to understand how students learn, uncover knowledge gaps, and guide them towards meaningful progress.
+<img src="./assets/cognitara-3d-hero.svg" width="100%" alt="Cognitara — a living ecosystem of learning" />
 
 <br/>
 
-<a href="https://cognitara-lovable.vercel.app/"><img src="https://img.shields.io/badge/✦_EXPLORE_LIVE_DEMO-Visit_Cognitara-10B981?style=for-the-badge&labelColor=071A16" alt="Explore live demo" /></a>
-<a href="https://github.com/anunai19/cognitara-learning-ecosystem"><img src="https://img.shields.io/badge/SOURCE-GitHub-16352B?style=for-the-badge&logo=github&logoColor=white" alt="GitHub source" /></a>
-<a href="https://lovable.dev/"><img src="https://img.shields.io/badge/BUILT_WITH-Lovable-16352B?style=for-the-badge" alt="Built with Lovable" /></a>
+### ✦ Not every mind learns the same way. Learning should know that. ✦
+
+An adaptive learning ecosystem that helps students understand their strengths, uncover knowledge gaps, and grow through a more personal learning journey.
+
+<br/>
+
+<a href="https://cognitara-lovable.vercel.app/"><img src="https://img.shields.io/badge/✦_LAUNCH_COGNITARA-10B981?style=for-the-badge&labelColor=071A16" alt="Launch Cognitara" /></a>
+<a href="https://github.com/anunai19/cognitara-learning-ecosystem"><img src="https://img.shields.io/badge/EXPLORE_SOURCE-16352B?style=for-the-badge&logo=github&logoColor=white" alt="Explore source" /></a>
 
 <br/><br/>
 
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-20232A?style=flat-square&logo=typescript&logoColor=3178C6)
-![Vite](https://img.shields.io/badge/Vite-20232A?style=flat-square&logo=vite&logoColor=646CFF)
-![Flask](https://img.shields.io/badge/Flask-20232A?style=flat-square&logo=flask&logoColor=white)
-![Vercel](https://img.shields.io/badge/Frontend-Vercel-20232A?style=flat-square&logo=vercel&logoColor=white)
-![Render](https://img.shields.io/badge/Backend-Render-20232A?style=flat-square&logo=render&logoColor=white)
+<img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React" />
+<img src="https://img.shields.io/badge/TypeScript-20232A?style=flat-square&logo=typescript&logoColor=3178C6" alt="TypeScript" />
+<img src="https://img.shields.io/badge/Vite-20232A?style=flat-square&logo=vite&logoColor=646CFF" alt="Vite" />
+<img src="https://img.shields.io/badge/Flask-20232A?style=flat-square&logo=flask&logoColor=white" alt="Flask" />
+<img src="https://img.shields.io/badge/Vercel-20232A?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
+<img src="https://img.shields.io/badge/Render-20232A?style=flat-square&logo=render&logoColor=white" alt="Render" />
+
+<br/>
+
+<sub>✧ &nbsp; A student-built project exploring adaptive learning &nbsp; ✧</sub>
 
 </div>
 
 ---
 
-## 🌿 The idea
+## The idea
 
-Learning is not one-size-fits-all. Cognitara is an academic project exploring a more personal approach to learning: assess understanding, identify areas that need attention, and help learners practise through different learning styles.
+Most learning platforms deliver the same path to every student. Cognitara explores a different approach: understand the learner first, identify what needs attention, and shape practice around the learner's needs.
 
-The experience takes inspiration from **bioluminescent forests and living ecosystems**. Its visual language pairs deep forest greens, emerald highlights, organic forms and a calm, focused interface.
+The visual identity takes inspiration from a living forest. A crystal becomes a tree; its branches represent knowledge, its roots represent foundations, and its connected nodes represent the relationships that make learning click.
 
-## ✨ Explore the experience
-
-| Experience | What it does |
-|:--|:--|
-| **Student onboarding** | Introduces learners to their learning journey. |
-| **Topic assessments** | Checks understanding through topic-wise questions. |
-| **Performance analysis** | Presents assessment outcomes and areas to improve. |
-| **Adaptive learning** | Offers conceptual, visual and practical learning approaches. |
-| **Targeted practice** | Helps learners work on weaker concepts. |
-| **Progress tracking** | Makes learning activity and improvement easier to follow. |
-
-## 🧭 How the learning journey works
+## The learning journey
 
 <div align="center">
-
-**01 · ONBOARD** → **02 · ASSESS** → **03 · ANALYSE** → **04 · ADAPT** → **05 · PRACTISE** → **06 · GROW**
-
-<sub>Understand the learner · Discover knowledge gaps · Choose a learning approach · Build confidence through practice</sub>
-
+<img src="./assets/cognitara-learning-journey.svg" width="100%" alt="Onboard, assess, analyse, adapt, practise and grow" />
 </div>
 
-## 🧠 Three ways to learn
+## Inside the ecosystem
 
 <table>
 <tr>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
 
-### ◈ Conceptual
+### ◈ Understand
 
-Build understanding with structured explanations, fundamentals, definitions and relatable examples.
-
-</td>
-<td width="33%" valign="top">
-
-### ◉ Visual
-
-Make difficult ideas easier to follow through diagrams, flowcharts and visual representations.
+- Student onboarding
+- Topic-wise assessments
+- Performance analysis
 
 </td>
-<td width="33%" valign="top">
+<td width="50%" valign="top">
 
-### ⌘ Practical
+### ◉ Adapt
 
-Strengthen understanding with code examples, solved problems, exercises and hands-on practice.
+- Conceptual explanations
+- Visual learning support
+- Practical examples and exercises
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ⌘ Practise
+
+- Focus on weaker concepts
+- Targeted practice
+- Build confidence through repetition
+
+</td>
+<td width="50%" valign="top">
+
+### ✧ Grow
+
+- Track learning progress
+- Review assessment outcomes
+- See where understanding improves
 
 </td>
 </tr>
 </table>
 
-## 🏗️ Technology
+## Three ways to learn
 
 <div align="center">
 
-| Layer | Technology |
+| ◈ CONCEPTUAL | ◉ VISUAL | ⌘ PRACTICAL |
+|:--:|:--:|:--:|
+| Build strong foundations with explanations and examples. | Make ideas easier to understand with diagrams and visual representations. | Turn understanding into action through code, exercises and solved problems. |
+
+</div>
+
+## Technology
+
+<div align="center">
+
+| Layer | Stack |
 |:--|:--|
 | Frontend | React · TypeScript · Vite · Tailwind CSS |
 | Backend | Python · Flask |
@@ -94,16 +111,11 @@ Strengthen understanding with code examples, solved problems, exercises and hand
 
 </div>
 
-The frontend communicates with the existing Flask API through the configured same-origin Vercel proxy. The backend and its data remain hosted separately.
+The frontend communicates with the existing Flask API through the configured same-origin Vercel proxy. The backend and its data are hosted separately.
 
-## 🚀 Run locally
+## Run locally
 
-### Prerequisites
-
-- Node.js and npm
-- Access to the Cognitara Flask backend for connected application features
-
-### Frontend
+**Prerequisites:** Node.js, npm, and access to the Cognitara Flask backend for connected application features.
 
 ```bash
 git clone https://github.com/anunai19/cognitara-learning-ecosystem.git
@@ -112,22 +124,18 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by the development server.
+See [`.env.example`](.env.example) for the environment template. Production API routing is configured in [`vercel.json`](vercel.json).
 
-### Environment
-
-See [`.env.example`](.env.example) for the frontend environment template. Production API routing is configured in [`vercel.json`](vercel.json).
-
-## 📁 Project map
+## Project structure
 
 ```text
 cognitara-learning-ecosystem/
+├── assets/                 # Repository showcase artwork
 ├── public/                 # Public static assets
 ├── src/
-│   ├── components/         # Reusable UI and Cognitara components
+│   ├── components/         # Reusable UI components
 │   ├── hooks/              # Shared React hooks
-│   ├── lib/
-│   │   └── cognitara/      # API client, content and data queries
+│   ├── lib/cognitara/      # API client, content and data queries
 │   ├── routes/             # Application pages and route definitions
 │   └── styles.css          # Global design styles
 ├── vercel.json             # Production API rewrite
@@ -135,24 +143,17 @@ cognitara-learning-ecosystem/
 └── README.md
 ```
 
-## 🔗 Project links
+## Project links
 
 <div align="center">
 
-| Destination | Link |
-|:--|:--|
-| 🌐 Live application | [cognitara-lovable.vercel.app](https://cognitara-lovable.vercel.app/) |
-| 💻 Frontend source | [GitHub repository](https://github.com/anunai19/cognitara-learning-ecosystem) |
-| ⚡ Backend service | [Render service](https://cognitara-lxut.onrender.com) |
-| 🎨 Lovable | [Open Lovable](https://lovable.dev/) |
+<a href="https://cognitara-lovable.vercel.app/"><strong>✦ OPEN THE LIVE APPLICATION</strong></a>
+
+<br/><br/>
+
+[Frontend source](https://github.com/anunai19/cognitara-learning-ecosystem) · [Backend service](https://cognitara-lxut.onrender.com) · [Lovable](https://lovable.dev/)
 
 </div>
-
-## 🎓 About the project
-
-Cognitara is developed as an academic project focused on adaptive learning and student performance. The goal is to bring assessment, personalised learning approaches and progress awareness into one cohesive experience.
-
-**Project principle:** technology should adapt to the learner, not the other way around.
 
 ---
 
@@ -160,9 +161,9 @@ Cognitara is developed as an academic project focused on adaptive learning and s
 
 ### Made with curiosity, code, and a little bit of green. 🌱
 
-<sub>COGNITARA · Intelligent Adaptive Learning Ecosystem</sub>
+<sub>COGNITARA · INTELLIGENT ADAPTIVE LEARNING ECOSYSTEM</sub>
 
-<br/>
+<br/><br/>
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:10B981,55:0B3D2E,100:071A16&height=100&section=footer" width="100%" alt="" />
 
