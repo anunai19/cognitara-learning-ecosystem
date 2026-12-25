@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+<title id="title">Cognitara — a living ecosystem of learning</title>
+<desc id="desc">A glowing emerald crystal floats above the roots of a luminous knowledge tree in a deep green forest, surrounded by orbiting learning nodes.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061512"/><stop offset=".52" stop-color="#0a3025"/><stop offset="1" stop-color="#03100e"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#34f5a0" stop-opacity=".38"/><stop offset=".55" stop-color="#10b981" stop-opacity=".12"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></radialGradient>
+ <linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e1fff1"/><stop offset=".3" stop-color="#4df4ae"/><stop offset=".72" stop-color="#078c62"/><stop offset="1" stop-color="#064d3c"/></linearGradient>
+ <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8ffdb"/><stop offset=".5" stop-color="#1ac88b"/><stop offset="1" stop-color="#07533f"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="28"/></filter>
+ <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#70e8b3" stroke-opacity=".055"/></pattern>
+</defs>
+<rect width="1200" height="620" rx="28" fill="url(#bg)"/><rect width="1200" height="620" rx="28" fill="url(#grid)"/>
+<ellipse cx="600" cy="285" rx="370" ry="300" fill="url(#aura)"/>
+<g fill="#b4ffdc" opacity=".75">
+ <circle cx="125" cy="100" r="2"/><circle cx="230" cy="190" r="1.5"/><circle cx="1030" cy="105" r="2"/><circle cx="950" cy="240" r="1.5"/><circle cx="340" cy="70" r="1.5"/><circle cx="820" cy="72" r="1.5"/><circle cx="1090" cy="360" r="2"/><circle cx="130" cy="390" r="1.5"/><circle cx="720" cy="165" r="1.4"/><circle cx="440" cy="260" r="1.2"/>
+</g>
+<g fill="none" stroke="#51e9a8" stroke-opacity=".24"><ellipse cx="600" cy="292" rx="260" ry="92" transform="rotate(-18 600 292)"/><ellipse cx="600" cy="292" rx="310" ry="126" transform="rotate(28 600 292)"/></g>
+<g filter="url(#glow)">
+ <path d="M600 92 L675 190 L646 302 L554 302 L525 190Z" fill="url(#crystal)" stroke="#b5ffdb" stroke-width="2"/>
+ <path d="M600 92L600 302M525 190L600 226L675 190M554 302L600 226L646 302" fill="none" stroke="#e5fff2" stroke-opacity=".6" stroke-width="2"/>
+ <path d="M600 92L600 226L525 190Z" fill="#eafff4" opacity=".28"/>
+</g>
+<g fill="none" stroke="url(#trunk)" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+ <path d="M600 306 C585 355 588 390 600 428 C610 465 585 488 548 520" stroke-width="12"/>
+ <path d="M600 390 C560 355 520 337 475 322 C445 312 420 290 405 260" stroke-width="7"/>
+ <path d="M594 365 C635 338 670 315 698 280 C715 258 738 242 766 235" stroke-width="7"/>
+ <path d="M598 426 C650 414 686 389 718 354 C746 324 780 315 816 316" stroke-width="6"/>
+ <path d="M588 446 C548 435 515 412 484 384 C455 359 424 351 390 357" stroke-width="6"/>
+ <path d="M600 428 C620 475 660 500 704 520" stroke-width="8"/>
+ <path d="M548 520 C520 548 492 558 456 560M548 520C552 554 540 572 520 590M704 520C735 542 762 550 796 550M704 520C700 555 716 574 740 590" stroke-width="4"/>
+</g>
+<g fill="#0d7555" stroke="#49e5a5" stroke-opacity=".55">
+ <path d="M405 260C340 210 330 150 365 128C423 148 445 205 405 260Z"/><path d="M766 235C780 168 830 140 872 166C862 224 820 250 766 235Z"/><path d="M475 322C414 282 365 292 354 332C390 374 440 370 475 322Z"/><path d="M816 316C866 270 923 276 942 316C911 361 860 365 816 316Z"/><path d="M484 384C420 385 385 422 399 462C454 462 484 431 484 384Z"/><path d="M718 354C770 380 822 367 837 328C805 291 755 306 718 354Z"/>
+</g>
+<g fill="none" stroke="#7bf7bd" stroke-width="1.5" stroke-opacity=".7">
+ <path d="M365 128Q393 183 405 260M872 166Q814 190 766 235M354 332Q412 325 475 322M942 316Q876 310 816 316"/>
+</g>
+<g fill="#a7ffd4" filter="url(#glow)"><circle cx="405" cy="260" r="5"/><circle cx="766" cy="235" r="5"/><circle cx="475" cy="322" r="4"/><circle cx="816" cy="316" r="4"/><circle cx="600" cy="306" r="5"/></g>
+<g fill="none" stroke="#54e9a8" stroke-width="1.5" stroke-opacity=".55">
+ <path d="M270 250L365 128L525 190M872 166L1015 235L942 316M230 430L399 462L548 520M837 328L1010 430L942 500"/>
+</g>
+<g fill="#b9ffdf" filter="url(#glow)"><circle cx="270" cy="250" r="4"/><circle cx="1015" cy="235" r="4"/><circle cx="230" cy="430" r="4"/><circle cx="1010" cy="430" r="4"/><circle cx="600" cy="92" r="3"/></g>
+<g font-family="Inter,Segoe UI,Arial,sans-serif" text-anchor="middle">
+ <text x="600" y="78" fill="#d9ffec" font-size="14" letter-spacing="7" opacity=".75">A LIVING ECOSYSTEM OF LEARNING</text>
+ <text x="600" y="578" fill="#eafff4" font-size="38" font-weight="700" letter-spacing="9">COGNITARA</text>
+ <text x="600" y="602" fill="#8edbb7" font-size="12" letter-spacing="3">GROW BEYOND YOUR LIMITS</text>
+</g>
+<style>
+.float{transform-box:fill-box;transform-origin:center;animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+</style>
+<g class="float" fill="none" stroke="#d2ffea" stroke-opacity=".5"><circle cx="600" cy="195" r="108" stroke-dasharray="3 12"/><circle cx="600" cy="195" r="135" stroke-dasharray="1 17"/></g>
+</svg>
