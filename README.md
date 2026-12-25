@@ -1,5 +1,9 @@
 # Cognitara Learning Ecosystem
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20Cognitara-10B981?style=for-the-badge&logo=vercel&logoColor=white)](https://cognitara-lovable.vercel.app/)
+
+**Production website:** https://cognitara-lovable.vercel.app/
+
 LOVABLE MASTER PROMPT — COGNITARA
 
 Design and build a premium, futuristic, nature-inspired AI adaptive learning website for a project named COGNITARA — Intelligent Adaptive Learning Ecosystem.
