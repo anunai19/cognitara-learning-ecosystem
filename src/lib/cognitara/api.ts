@@ -1,11 +1,10 @@
 // Centralised client for the existing COGNITARA Flask API.
 // Shapes follow COGNITARA_API_REFERENCE.md exactly; nothing here invents data.
 
-// Use same-origin /api requests in production. Vercel rewrites them to the
-// existing Render Flask service, preserving browser session and CSRF cookies.
-export const API_BASE = (
-  (import.meta.env["VITE_COGNITARA_API_URL"] as string | undefined) ?? ""
-).replace(/\/+$/, "");
+// Same-origin API requests are routed by vercel.json to the existing Render
+// Flask service. Keep this relative so browser session and CSRF cookies stay
+// on the Vercel origin.
+export const API_BASE = "";
 
 export class ApiError extends Error {
   constructor(
