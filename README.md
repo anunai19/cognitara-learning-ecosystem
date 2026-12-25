@@ -1,400 +1,169 @@
-# Cognitara Learning Ecosystem
+<div align="center">
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20Cognitara-10B981?style=for-the-badge&logo=vercel&logoColor=white)](https://cognitara-lovable.vercel.app/)
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:071A16,45:0B3D2E,100:10B981&height=190&section=header&text=COGNITARA&fontSize=58&fontColor=F0FFF7&fontAlignY=38&desc=Intelligent%20Adaptive%20Learning%20Ecosystem&descAlignY=60&descSize=16" width="100%" alt="Cognitara — Intelligent Adaptive Learning Ecosystem" />
 
-**Production website:** https://cognitara-lovable.vercel.app/
+### ✦ Grow beyond your limits. Learn beyond the ordinary. ✦
 
-LOVABLE MASTER PROMPT — COGNITARA
+An adaptive learning experience designed to understand how students learn, uncover knowledge gaps, and guide them towards meaningful progress.
 
-Design and build a premium, futuristic, nature-inspired AI adaptive learning website for a project named COGNITARA — Intelligent Adaptive Learning Ecosystem.
+<br/>
 
-1. Project Identity
+<a href="https://cognitara-lovable.vercel.app/"><img src="https://img.shields.io/badge/✦_EXPLORE_LIVE_DEMO-Visit_Cognitara-10B981?style=for-the-badge&labelColor=071A16" alt="Explore live demo" /></a>
+<a href="https://github.com/anunai19/cognitara-learning-ecosystem"><img src="https://img.shields.io/badge/SOURCE-GitHub-16352B?style=for-the-badge&logo=github&logoColor=white" alt="GitHub source" /></a>
+<a href="https://lovable.dev/"><img src="https://img.shields.io/badge/BUILT_WITH-Lovable-16352B?style=for-the-badge" alt="Built with Lovable" /></a>
 
-COGNITARA is an AI-powered personalized learning platform that evaluates students' academic knowledge, identifies their weak concepts, analyzes their performance and recommends personalized learning approaches.
+<br/><br/>
 
-The platform follows this workflow:
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-20232A?style=flat-square&logo=typescript&logoColor=3178C6)
+![Vite](https://img.shields.io/badge/Vite-20232A?style=flat-square&logo=vite&logoColor=646CFF)
+![Flask](https://img.shields.io/badge/Flask-20232A?style=flat-square&logo=flask&logoColor=white)
+![Vercel](https://img.shields.io/badge/Frontend-Vercel-20232A?style=flat-square&logo=vercel&logoColor=white)
+![Render](https://img.shields.io/badge/Backend-Render-20232A?style=flat-square&logo=render&logoColor=white)
 
-Student onboarding.
+</div>
 
-Topic-wise diagnostic assessment.
+---
 
-Intelligent performance analysis.
+## 🌿 The idea
 
-Identification of weak concepts.
+Learning is not one-size-fits-all. Cognitara is an academic project exploring a more personal approach to learning: assess understanding, identify areas that need attention, and help learners practise through different learning styles.
 
-Three personalized learning approaches.
+The experience takes inspiration from **bioluminescent forests and living ecosystems**. Its visual language pairs deep forest greens, emerald highlights, organic forms and a calm, focused interface.
 
-Targeted practice questions.
+## ✨ Explore the experience
 
-Learning progress and performance tracking.
+| Experience | What it does |
+|:--|:--|
+| **Student onboarding** | Introduces learners to their learning journey. |
+| **Topic assessments** | Checks understanding through topic-wise questions. |
+| **Performance analysis** | Presents assessment outcomes and areas to improve. |
+| **Adaptive learning** | Offers conceptual, visual and practical learning approaches. |
+| **Targeted practice** | Helps learners work on weaker concepts. |
+| **Progress tracking** | Makes learning activity and improvement easier to follow. |
 
-The website must communicate intelligence, growth, personalization, innovation and trust.
+## 🧭 How the learning journey works
 
-2. Overall Visual Theme
+<div align="center">
 
-Create a futuristic nature-inspired interface.
+**01 · ONBOARD** → **02 · ASSESS** → **03 · ANALYSE** → **04 · ADAPT** → **05 · PRACTISE** → **06 · GROW**
 
-Visual direction:
+<sub>Understand the learner · Discover knowledge gaps · Choose a learning approach · Build confidence through practice</sub>
 
-Deep forest green and midnight green backgrounds.
+</div>
 
-Emerald, mint and subtle lime accents.
+## 🧠 Three ways to learn
 
-Soft glowing gradients.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-Organic botanical patterns.
+### ◈ Conceptual
 
-Futuristic AI-inspired visual elements.
+Build understanding with structured explanations, fundamentals, definitions and relatable examples.
 
-Glassmorphism cards.
+</td>
+<td width="33%" valign="top">
 
-Subtle particles and floating elements.
+### ◉ Visual
 
-Beautiful gradients inspired by bioluminescent forests.
+Make difficult ideas easier to follow through diagrams, flowcharts and visual representations.
 
-Premium typography and generous spacing.
+</td>
+<td width="33%" valign="top">
 
-Suggested color palette:
+### ⌘ Practical
 
-Background: #071A16
+Strengthen understanding with code examples, solved problems, exercises and hands-on practice.
 
-Secondary background: #0B2420
+</td>
+</tr>
+</table>
 
-Primary emerald: #10B981
+## 🏗️ Technology
 
-Bright mint: #6EE7B7
+<div align="center">
 
-Soft lime: #C4F36B
+| Layer | Technology |
+|:--|:--|
+| Frontend | React · TypeScript · Vite · Tailwind CSS |
+| Backend | Python · Flask |
+| Data | SQLite |
+| Frontend hosting | Vercel |
+| Backend hosting | Render |
 
-Primary text: #F0FFF7
+</div>
 
-Secondary text: #A4BDB1
+The frontend communicates with the existing Flask API through the configured same-origin Vercel proxy. The backend and its data remain hosted separately.
 
-Avoid excessive neon, excessive animations, childish illustrations and generic corporate templates.
+## 🚀 Run locally
 
-3. Landing Page
+### Prerequisites
 
-Create a visually impressive homepage.
+- Node.js and npm
+- Access to the Cognitara Flask backend for connected application features
 
-Navigation bar
+### Frontend
 
-COGNITARA logo with a futuristic leaf/intelligence symbol.
-
-Home
-
-How It Works
-
-Learning Approaches
-
-Features
-
-About
-
-Get Started button.
-
-Hero section
-
-Main heading:
-
-"Grow Beyond Your Limits. Learn Beyond the Ordinary."
-
-Supporting text:
-
-"An intelligent adaptive learning ecosystem that understands how you learn, identifies your knowledge gaps and creates a personalized path towards academic excellence."
-
-Buttons:
-
-Start Your Learning Journey
-
-Explore How It Works
-
-Visual concept:
-A glowing futuristic botanical ecosystem with a central AI intelligence core, interconnected glowing leaves, floating knowledge particles and subtle neural-network connections.
-
-The hero should feel premium, immersive and futuristic.
-
-4. How It Works
-
-Present the seven stages in a beautiful visual journey:
-
-01 — Student Onboarding
-02 — Diagnostic Assessment
-03 — Performance Analysis
-04 — Weakness Identification
-05 — Adaptive Learning Selection
-06 — Targeted Practice
-07 — Progress Tracking
-
-Use connected glowing nodes, organic paths and subtle animations.
-
-5. Three Learning Approaches
-
-Create three premium interactive cards.
-
-Conceptual Learning
-
-Understand concepts through structured explanations, definitions, fundamentals and relatable examples.
-
-Visual Learning
-
-Understand difficult concepts through diagrams, flowcharts, illustrations and visual representations.
-
-Practical Learning
-
-Strengthen knowledge through coding examples, solved problems, exercises and hands-on practice.
-
-Each card should have:
-
-Unique visual identity.
-
-Elegant animated icon.
-
-Short description.
-
-Explore approach interaction.
-
-6. Student Dashboard
-
-Create a modern student dashboard with:
-
-Personalized welcome message.
-
-Overall learning performance.
-
-Assessment scores.
-
-Strong concepts.
-
-Weak concepts.
-
-Topic-wise progress.
-
-Learning recommendations.
-
-Recent assessment history.
-
-Practice activity.
-
-Progress charts.
-
-Use beautiful data visualizations and dark glassmorphism panels.
-
-7. Assessment Interface
-
-Design a clean, distraction-free diagnostic assessment experience.
-
-Include:
-
-Topic selection.
-
-Question number.
-
-Multiple-choice questions.
-
-Four answer options.
-
-Progress indicator.
-
-Next and previous navigation.
-
-Submit assessment.
-
-Assessment completion screen.
-
-Keep answer selection intuitive and accessible.
-
-8. Intelligent Analysis Interface
-
-After assessment, show:
-
-Overall score.
-
-Topic-wise performance.
-
-Correct and incorrect answers.
-
-Weak concepts.
-
-Strong concepts.
-
-Personalized improvement recommendations.
-
-Use elegant progress bars, charts and visual indicators.
-
-9. Adaptive Learning Interface
-
-This is one of the most important sections.
-
-After assessment, allow the student to select one of the three learning approaches.
-
-After selecting an approach and a weak topic, display meaningful topic-specific learning material.
-
-For example, if the weak topic is Recursion:
-
-Conceptual:
-
-What recursion means.
-
-Base case.
-
-Recursive case.
-
-How recursion works.
-
-Real-world analogy.
-
-Code examples.
-
-Visual:
-
-Recursion flow diagram.
-
-Call-stack visualization.
-
-Step-by-step execution.
-
-Base-case and return-flow illustration.
-
-Practical:
-
-Python recursion examples.
-
-Solved problems.
-
-Output prediction.
-
-Hands-on exercises.
-
-Practice questions.
-
-The content must dynamically correspond to the selected topic. Never display an empty section or generic placeholder content.
-
-Include a clear Start Learning and Continue to Practice interaction.
-
-10. Practice Interface
-
-Build a personalized practice environment.
-
-Include:
-
-Weak-concept-based questions.
-
-Multiple-choice answers.
-
-Instant feedback.
-
-Explanation of the correct answer.
-
-Practice completion summary.
-
-Improvement tracking.
-
-11. Progress and Learning Analytics
-
-Create a premium analytics interface with:
-
-Learning progress over time.
-
-Topic-wise score comparisons.
-
-Weakness improvement.
-
-Assessment history.
-
-Practice accuracy.
-
-Learning activity.
-
-12. Animations and Interactions
-
-Use subtle premium animations:
-
-Smooth page transitions.
-
-Floating botanical particles.
-
-Glowing buttons on hover.
-
-Animated progress indicators.
-
-Soft gradient movement.
-
-Organic background movement.
-
-Card hover effects.
-
-Interactive learning approach cards.
-
-Animations should be smooth and optimized, not distracting.
-
-13. Technical Requirements
-
-Build a responsive, modern website with:
-
-React.
-
-TypeScript.
-
-Tailwind CSS.
-
-Reusable components.
-
-Clean component architecture.
-
-Responsive desktop, tablet and mobile layouts.
-
-Accessible color contrast.
-
-Consistent design tokens.
-
-IMPORTANT:
-This is an existing academic PBL project. Treat COGNITARA's actual functionality as the source of truth.
-
-If connecting to the existing Flask backend, preserve its existing API contracts and data structures. Do not invent working AI capabilities, backend integrations or database functionality.
-
-If backend integration is unavailable, clearly separate the visual prototype from actual working functionality.
-
-Do not remove existing project features or replace genuine functionality with static mockups.
-
-14. Final Design Quality
-
-The final website should resemble a premium AI education startup, not a basic college project.
-
-Design inspiration:
-
-Futuristic environmental technology.
-
-Bioluminescent forests.
-
-Advanced AI research interfaces.
-
-Premium SaaS dashboards.
-
-Organic futuristic architecture.
-
-The most important impression should be:
-
-"Nature-inspired intelligence meets the future of personalized education."
-
-Make COGNITARA visually memorable, technically polished, intuitive and impressive during a college faculty demonstration.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/5ced94ca-8626-5684-941b-5897c685cbdb).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
+git clone https://github.com/anunai19/cognitara-learning-ecosystem.git
+cd cognitara-learning-ecosystem
+npm install
 npm run dev
 ```
+
+Open the local URL printed by the development server.
+
+### Environment
+
+See [`.env.example`](.env.example) for the frontend environment template. Production API routing is configured in [`vercel.json`](vercel.json).
+
+## 📁 Project map
+
+```text
+cognitara-learning-ecosystem/
+├── public/                 # Public static assets
+├── src/
+│   ├── components/         # Reusable UI and Cognitara components
+│   ├── hooks/              # Shared React hooks
+│   ├── lib/
+│   │   └── cognitara/      # API client, content and data queries
+│   ├── routes/             # Application pages and route definitions
+│   └── styles.css          # Global design styles
+├── vercel.json             # Production API rewrite
+├── package.json
+└── README.md
+```
+
+## 🔗 Project links
+
+<div align="center">
+
+| Destination | Link |
+|:--|:--|
+| 🌐 Live application | [cognitara-lovable.vercel.app](https://cognitara-lovable.vercel.app/) |
+| 💻 Frontend source | [GitHub repository](https://github.com/anunai19/cognitara-learning-ecosystem) |
+| ⚡ Backend service | [Render service](https://cognitara-lxut.onrender.com) |
+| 🎨 Lovable | [Open Lovable](https://lovable.dev/) |
+
+</div>
+
+## 🎓 About the project
+
+Cognitara is developed as an academic project focused on adaptive learning and student performance. The goal is to bring assessment, personalised learning approaches and progress awareness into one cohesive experience.
+
+**Project principle:** technology should adapt to the learner, not the other way around.
+
+---
+
+<div align="center">
+
+### Made with curiosity, code, and a little bit of green. 🌱
+
+<sub>COGNITARA · Intelligent Adaptive Learning Ecosystem</sub>
+
+<br/>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:10B981,55:0B3D2E,100:071A16&height=100&section=footer" width="100%" alt="" />
+
+</div>
