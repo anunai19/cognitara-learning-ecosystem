@@ -1,7 +1,7 @@
 import forestAsset from "@/assets/cognitara-forest.png.asset.json";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { Approaches, Features, HowItWorks } from "@/components/cognitara/Sections";
+import { Approaches, Features, HowItWorks, LearningTimeEvidence } from "@/components/cognitara/Sections";
 import { btn, btnGhost } from "@/components/cognitara/ui";
 
 export const Route = createFileRoute("/")({
@@ -76,6 +76,7 @@ function Index() {
         </div>
       </section>
       <HowItWorks />
+      <LearningTimeEvidence />
       <Approaches />
       <Features />
     </>
