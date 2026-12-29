@@ -1,4 +1,5 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
+import { StudyMascot } from "@/components/cognitara/StudyMascot";
 import { TreeGrowthCard } from "@/components/cognitara/TreeGrowthCard";
 import type { TopicSummary } from "@/lib/cognitara/api";
 import { computeGrowth } from "@/lib/cognitara/growth";
@@ -99,5 +100,12 @@ function GrowthSection({ topics }: { topics: TopicSummary[] }) {
   const historyQueries = useQueries({ queries: topics.map((t) => qk.history(t.key)) });
   const historyRows = historyQueries.flatMap((q) => q.data?.question_results ?? []);
   const growth = computeGrowth(topics, historyRows, 70);
-  return <TreeGrowthCard growth={growth} />;
+  const scores = topics.map((t) => t.latest_percentage).filter((s): s is number => s != null);
+  const latestPct = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+  return (
+    <>
+      <TreeGrowthCard growth={growth} />
+      <StudyMascot growth={growth} latestPct={latestPct} />
+    </>
+  );
 }
