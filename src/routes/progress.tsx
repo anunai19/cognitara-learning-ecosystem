@@ -1,4 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { TreeGrowthCard } from "@/components/cognitara/TreeGrowthCard";
+import type { TopicSummary } from "@/lib/cognitara/api";
+import { computeGrowth } from "@/lib/cognitara/growth";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Empty, ErrorState, Loading, RequireStudent, TopicTabs, WithTopics, topicSearch } from "@/components/cognitara/Api";
 import { Bar, PageHeader, Panel, btn } from "@/components/cognitara/ui";
@@ -22,6 +25,7 @@ function Page() {
           <WithTopics topic={topic}>
             {(topics, sel) => (
               <>
+                <GrowthSection topics={topics} />
                 <Panel className="mb-8">
                   <h2 className="mb-4 font-semibold">Latest score by topic</h2>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -89,4 +93,11 @@ function Body({ topic }: { topic: string }) {
       <p className="text-xs text-muted-foreground lg:col-span-3">Completed learning approaches will appear once the learning-approach API contract is supplied.</p>
     </div>
   );
+}
+
+function GrowthSection({ topics }: { topics: TopicSummary[] }) {
+  const historyQueries = useQueries({ queries: topics.map((t) => qk.history(t.key)) });
+  const historyRows = historyQueries.flatMap((q) => q.data?.question_results ?? []);
+  const growth = computeGrowth(topics, historyRows, 70);
+  return <TreeGrowthCard growth={growth} />;
 }
