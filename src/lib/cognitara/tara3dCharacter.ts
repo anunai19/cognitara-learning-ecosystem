@@ -214,6 +214,226 @@ function addOutline(
 }
 
 /**
+ * Gentle continuous katana curvature (sori) in local katana space.
+ * Local +Y runs toward the handle pommel, local -Y runs toward the scabbard tip.
+ * The curve bends subtly toward -X so the convex sharp cutting edge faces +X.
+ */
+function katanaSoriX(localY: number): number {
+  if (localY <= 0) {
+    const t = Math.min(1, -localY / 0.9);
+    return -0.052 * t * t;
+  }
+  const t = Math.min(1, localY / 0.3);
+  return -0.016 * t * t;
+}
+
+/**
+ * Builds a curved oval shaft geometry (used for the scabbard and handle core)
+ * following katanaSoriX so all sword components share an exact continuous curve.
+ */
+function createCurvedOvalShaftGeometry(
+  yTop: number,
+  yBottom: number,
+  rxTop: number,
+  rzTop: number,
+  rxBottom: number,
+  rzBottom: number,
+  lengthSegs = 20,
+  radialSegs = 14,
+): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let i = 0; i <= lengthSegs; i++) {
+    const t = i / lengthSegs;
+    const y = yTop + (yBottom - yTop) * t;
+    const cx = katanaSoriX(y);
+    const rx = rxTop + (rxBottom - rxTop) * t;
+    const rz = rzTop + (rzBottom - rzTop) * t;
+    for (let j = 0; j <= radialSegs; j++) {
+      const u = j / radialSegs;
+      const theta = u * Math.PI * 2;
+      positions.push(cx + Math.cos(theta) * rx, y, Math.sin(theta) * rz);
+      uvs.push(u, t);
+    }
+  }
+
+  const ringStride = radialSegs + 1;
+  for (let i = 0; i < lengthSegs; i++) {
+    for (let j = 0; j < radialSegs; j++) {
+      const a = i * ringStride + j;
+      const b = a + ringStride;
+      const c = b + 1;
+      const d = a + 1;
+      indices.push(a, d, b);
+      indices.push(b, d, c);
+    }
+  }
+
+  // Top cap
+  const topCenterIdx = positions.length / 3;
+  positions.push(katanaSoriX(yTop), yTop, 0);
+  uvs.push(0.5, 0.5);
+  for (let j = 0; j < radialSegs; j++) {
+    indices.push(topCenterIdx, j + 1, j);
+  }
+
+  // Bottom cap
+  const botCenterIdx = positions.length / 3;
+  const botRingStart = lengthSegs * ringStride;
+  positions.push(katanaSoriX(yBottom), yBottom, 0);
+  uvs.push(0.5, 0.5);
+  for (let j = 0; j < radialSegs; j++) {
+    indices.push(botCenterIdx, botRingStart + j, botRingStart + j + 1);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Builds a curved single-edged katana blade (shinogi-zukuri cross-section)
+ * with a flat spine (-X), beveled shinogi ridge, razor cutting edge (+X),
+ * and tapered kissaki tip.
+ */
+function createKatanaBladeGeometry(
+  yTop: number,
+  yBottom: number,
+  lengthSegs = 22,
+): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const ringCount = 6; // Closed cross-section with 6 profile vertices
+
+  for (let i = 0; i <= lengthSegs; i++) {
+    const t = i / lengthSegs;
+    const y = yTop + (yBottom - yTop) * t;
+    const cx = katanaSoriX(y);
+
+    // Classic kissaki point taper along the final 14% of the blade
+    const tipT = t > 0.86 ? (t - 0.86) / 0.14 : 0;
+    const widthScale = (1 - t * 0.24) * Math.max(0.06, 1 - tipT * tipT * 0.94);
+    const thickScale = (1 - t * 0.35) * Math.max(0.15, 1 - tipT * 0.85);
+
+    const xSpine = cx - 0.02 * widthScale;
+    const xRidge = cx - 0.005 * widthScale;
+    const xEdge = cx + 0.024 * widthScale;
+    const zSpine = 0.0046 * thickScale;
+    const zRidge = 0.0072 * thickScale;
+    const zEdge = 0.00055 * thickScale;
+
+    // Ordered counter-clockwise looking down from +Y
+    const ring: Array<[number, number]> = [
+      [xSpine, -zSpine],
+      [xRidge, -zRidge],
+      [xEdge, -zEdge],
+      [xEdge, zEdge],
+      [xRidge, zRidge],
+      [xSpine, zSpine],
+    ];
+    for (let j = 0; j < ringCount; j++) {
+      const [px, pz] = ring[j]!;
+      positions.push(px, y, pz);
+      uvs.push(j / ringCount, t);
+    }
+  }
+
+  for (let i = 0; i < lengthSegs; i++) {
+    const rowA = i * ringCount;
+    const rowB = (i + 1) * ringCount;
+    for (let j = 0; j < ringCount; j++) {
+      const next = (j + 1) % ringCount;
+      const a = rowA + j;
+      const b = rowB + j;
+      const c = rowB + next;
+      const d = rowA + next;
+      indices.push(a, d, b);
+      indices.push(b, d, c);
+    }
+  }
+
+  // Tip cap
+  const tipCenterIdx = positions.length / 3;
+  positions.push(katanaSoriX(yBottom), yBottom - 0.004, 0);
+  uvs.push(0.5, 1);
+  const lastRow = lengthSegs * ringCount;
+  for (let j = 0; j < ringCount; j++) {
+    indices.push(tipCenterIdx, lastRow + j, lastRow + ((j + 1) % ringCount));
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Gleaming thin cutting-edge strip aligned along the outer convex +X edge
+ * of the katana blade to give an unmistakable anime-style polished edge.
+ */
+function createKatanaEdgeStripGeometry(
+  yTop: number,
+  yBottom: number,
+  lengthSegs = 22,
+): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  const ringCount = 4;
+
+  for (let i = 0; i <= lengthSegs; i++) {
+    const t = i / lengthSegs;
+    const y = yTop + (yBottom - yTop) * t;
+    const cx = katanaSoriX(y);
+    const tipT = t > 0.86 ? (t - 0.86) / 0.14 : 0;
+    const widthScale = (1 - t * 0.24) * Math.max(0.06, 1 - tipT * tipT * 0.94);
+    const thickScale = (1 - t * 0.35) * Math.max(0.15, 1 - tipT * 0.85);
+
+    const xInner = cx + 0.0155 * widthScale;
+    const xOuter = cx + 0.0248 * widthScale;
+    const zInner = 0.003 * thickScale;
+    const zOuter = 0.0007 * thickScale;
+
+    const ring: Array<[number, number]> = [
+      [xInner, -zInner],
+      [xOuter, -zOuter],
+      [xOuter, zOuter],
+      [xInner, zInner],
+    ];
+    for (let j = 0; j < ringCount; j++) {
+      const [px, pz] = ring[j]!;
+      positions.push(px, y, pz);
+      uvs.push(j / ringCount, t);
+    }
+  }
+
+  for (let i = 0; i < lengthSegs; i++) {
+    const rowA = i * ringCount;
+    const rowB = (i + 1) * ringCount;
+    for (let j = 0; j < ringCount; j++) {
+      const next = (j + 1) % ringCount;
+      indices.push(rowA + j, rowA + next, rowB + j);
+      indices.push(rowB + j, rowA + next, rowB + next);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
  * Loads an optional external rigged GLB/GLTF model when VITE_TARA_MODEL_URL is configured.
  * Normalizes scale & grounding so the full character stands centered in the floating frame.
  */
@@ -527,7 +747,120 @@ export function buildTara3DCharacter(initialMood: Tara3DMood = "focused"): Tara3
   rightEyelid.visible = false;
   headGroup.add(rightEyelid);
 
-  // Ears
+  // REAL 3D FACIAL FEATURES
+
+  // === 3D Eyes (with whites, irises, pupils, and highlights) ===
+  const eyeScleraRadius = 0.03;
+  const eyeIrisRadius = 0.011;
+  const eyePupilRadius = 0.0045;
+  const eyeHighlightSize = 0.006;
+
+  // Left eye components
+  const leftEyeWhite = new THREE.Mesh(
+    new THREE.SphereGeometry(eyeScleraRadius, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+  );
+  leftEyeWhite.position.set(-0.062, 0.19, 0.20);
+  headGroup.add(leftEyeWhite);
+
+  const leftIris = new THREE.Mesh(
+    new THREE.SphereGeometry(eyeIrisRadius, 12, 12),
+    new THREE.MeshToonMaterial({ color: 0x2dd4bf, side: THREE.DoubleSide })
+  );
+  leftIris.position.set(-0.062, 0.19, 0.20);
+  headGroup.add(leftIris);
+
+  const leftPupil = new THREE.Mesh(
+    new THREE.SphereGeometry(eyePupilRadius, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0x060913 })
+  );
+  leftPupil.position.set(-0.062, 0.19, 0.20);
+  headGroup.add(leftPupil);
+
+  const leftHighlight = new THREE.Mesh(
+    new THREE.OctahedronGeometry(eyeHighlightSize, 0),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  leftHighlight.position.set(-0.056, 0.185, 0.21);
+  headGroup.add(leftHighlight);
+
+  // Right eye components (symmetrical)
+  const rightEyeWhite = new THREE.Mesh(
+    new THREE.SphereGeometry(eyeScleraRadius, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide })
+  );
+  rightEyeWhite.position.set(0.062, 0.19, 0.20);
+  headGroup.add(rightEyeWhite);
+
+  const rightIris = new THREE.Mesh(
+    new THREE.SphereGeometry(eyeIrisRadius, 12, 12),
+    new THREE.MeshToonMaterial({ color: 0x2dd4bf, side: THREE.DoubleSide })
+  );
+  rightIris.position.set(0.062, 0.19, 0.20);
+  headGroup.add(rightIris);
+
+  const rightPupil = new THREE.Mesh(
+    new THREE.SphereGeometry(eyePupilRadius, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0x060913 })
+  );
+  rightPupil.position.set(0.062, 0.19, 0.20);
+  headGroup.add(rightPupil);
+
+  const rightHighlight = new THREE.Mesh(
+    new THREE.OctahedronGeometry(eyeHighlightSize, 0),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  rightHighlight.position.set(0.056, 0.185, 0.21);
+  headGroup.add(rightHighlight);
+
+  // === 3D Black Eyebrows (matching hairstyle) ===
+  const browHeight = 0.025;
+  const browLength = 0.09;
+  const browThickness = 0.008;
+
+  // Left eyebrow - sharp angled shape matching the focused brow style
+  const leftBrowGeo = new THREE.BoxGeometry(browLength, browHeight, browThickness);
+  const leftBrow = new THREE.Mesh(
+    leftBrowGeo,
+    new THREE.MeshToonMaterial({ color: 0x111622, side: THREE.DoubleSide })
+  );
+  leftBrow.position.set(-0.055, 0.25, 0.20);
+  leftBrow.rotation.z = 0.32; // swept-back angle matching hair
+  headGroup.add(leftBrow);
+
+  // Right eyebrow - symmetrical
+  const rightBrowGeo = new THREE.BoxGeometry(browLength, browHeight, browThickness);
+  const rightBrow = new THREE.Mesh(
+    rightBrowGeo,
+    new THREE.MeshToonMaterial({ color: 0x111622, side: THREE.DoubleSide })
+  );
+  rightBrow.position.set(0.055, 0.25, 0.20);
+  rightBrow.rotation.z = -0.32; // mirrored swept-back angle
+  headGroup.add(rightBrow);
+
+  // === 3D Nose (properly positioned between eyes) ===
+  const noseGeo = new THREE.ConeGeometry(0.018, 0.042, 6);
+  const noseMat = new THREE.MeshToonMaterial({ color: 0x111622, side: THREE.DoubleSide });
+  const nose = new THREE.Mesh(noseGeo, noseMat);
+  nose.position.set(0, 0.155, 0.19);
+  nose.rotation.x = -0.15; // slight tilt for natural look
+  headGroup.add(nose);
+
+  // === 3D Mouth (confident neutral expression - slight smile) ===
+  const mouthWidth = 0.07;
+  const mouthHeight = 0.018;
+  const mouthDepth = 0.006;
+
+  const mouthGeo = new THREE.BoxGeometry(mouthWidth, mouthHeight, mouthDepth);
+  const mouthMat = new THREE.MeshToonMaterial({ color: 0x5c342b, side: THREE.DoubleSide });
+  const mouth = new THREE.Mesh(mouthGeo, mouthMat);
+  mouth.position.set(0, 0.115, 0.19);
+  // Shape into a slight smile (concave curve toward +Y)
+  mouth.rotation.x = 0.08;
+  mouth.rotation.z = 0.05;
+  headGroup.add(mouth);
+
+  // Ears (existing - preserved as-is)
   const earGeo = track(new THREE.SphereGeometry(0.038, 10, 10));
   const earL = new THREE.Mesh(earGeo, skinMat);
   earL.position.set(-0.205, 0.17, 0);
@@ -675,6 +1008,278 @@ export function buildTara3DCharacter(initialMood: Tara3DMood = "focused"): Tara3
   };
   buildLeg(-1);
   buildLeg(1);
+
+  // ============================================================
+  // 3D KATANA & SCABBARD (mounted diagonally across TARA's back)
+  // ============================================================
+  const katanaGroup = new THREE.Group();
+  katanaGroup.name = "tara_katana";
+  // Positioned behind torso/waist knot so the handle rises above TARA's right
+  // shoulder (-X) and the scabbard angles down past the opposite hip (+X).
+  katanaGroup.position.set(-0.22, 0.56, -0.275);
+  katanaGroup.rotation.set(0.05, 0.0, 0.62);
+  pelvis.add(katanaGroup);
+
+  // Dedicated katana materials (all tracked for disposal, isolated from wardrobe colors)
+  const katanaBladeMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0xe5ecf6,
+      emissive: 0x475569,
+      emissiveIntensity: 0.28,
+      metalness: 0.55,
+      roughness: 0.24,
+    }),
+  );
+  const katanaEdgeMat = track(
+    new THREE.MeshToonMaterial({
+      color: 0xf8fafc,
+      emissive: 0x94a3b8,
+      emissiveIntensity: 0.35,
+      gradientMap,
+    }),
+  );
+  const katanaMetalMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      emissive: 0x1e293b,
+      emissiveIntensity: 0.2,
+      metalness: 0.52,
+      roughness: 0.32,
+    }),
+  );
+  const katanaScabbardMat = track(
+    new THREE.MeshToonMaterial({
+      color: 0x101726,
+      gradientMap,
+    }),
+  );
+  const katanaHandleMat = track(
+    new THREE.MeshToonMaterial({
+      color: 0x222630,
+      gradientMap,
+    }),
+  );
+  const katanaWrapMat = track(
+    new THREE.MeshToonMaterial({
+      color: 0x5c4ea6,
+      gradientMap,
+    }),
+  );
+  const katanaAccentMat = track(
+    new THREE.MeshToonMaterial({
+      color: 0x7665cc,
+      gradientMap,
+    }),
+  );
+  const katanaGuardPlateMat = track(
+    new THREE.MeshToonMaterial({
+      color: 0x1f2533,
+      gradientMap,
+    }),
+  );
+
+  // Long curved metallic silver blade (partially drawn at mouth so the gleaming
+  // edge is clearly visible between the tsuba and the scabbard koiguchi).
+  const bladeGeo = track(createKatanaBladeGeometry(-0.008, -0.78, 22));
+  const bladeMesh = new THREE.Mesh(bladeGeo, katanaBladeMat);
+  bladeMesh.name = "katana_blade";
+  addOutline(bladeMesh, outlineMat, 1.045);
+  katanaGroup.add(bladeMesh);
+
+  // Anime-style bright polished cutting edge highlight strip
+  const edgeGeo = track(createKatanaEdgeStripGeometry(-0.01, -0.775, 22));
+  const edgeMesh = new THREE.Mesh(edgeGeo, katanaEdgeMat);
+  edgeMesh.name = "katana_blade_edge";
+  katanaGroup.add(edgeMesh);
+
+  // Metallic blade collar (habaki) seated right below the guard
+  const habakiGeo = track(createCurvedOvalShaftGeometry(-0.008, -0.044, 0.024, 0.012, 0.023, 0.011, 4, 12));
+  const habakiMesh = new THREE.Mesh(habakiGeo, katanaMetalMat);
+  habakiMesh.name = "katana_habaki";
+  addOutline(habakiMesh, outlineMat, 1.06);
+  katanaGroup.add(habakiMesh);
+
+  // Detailed slightly oval hand guard (tsuba)
+  const guardPlateGeo = track(new THREE.CylinderGeometry(1, 1, 0.016, 24));
+  const guardMesh = new THREE.Mesh(guardPlateGeo, katanaGuardPlateMat);
+  guardMesh.name = "katana_guard";
+  guardMesh.scale.set(0.068, 1, 0.052);
+  addOutline(guardMesh, outlineMat, 1.055);
+  katanaGroup.add(guardMesh);
+
+  // Metallic outer rim around the oval tsuba
+  const guardRimGeo = track(new THREE.TorusGeometry(0.98, 0.11, 10, 28));
+  const guardRim = new THREE.Mesh(guardRimGeo, katanaMetalMat);
+  guardRim.name = "katana_guard_rim";
+  guardRim.rotation.x = Math.PI / 2;
+  guardRim.scale.set(1.0, 1.0, 0.11);
+  guardMesh.add(guardRim);
+
+  // Seppa spacer washers flanking the guard
+  const seppaGeo = track(new THREE.CylinderGeometry(0.55, 0.55, 0.008, 16));
+  const seppaTop = new THREE.Mesh(seppaGeo, katanaMetalMat);
+  seppaTop.position.y = 0.011;
+  guardMesh.add(seppaTop);
+  const seppaBot = new THREE.Mesh(seppaGeo, katanaMetalMat);
+  seppaBot.position.y = -0.011;
+  guardMesh.add(seppaBot);
+
+  // Four subtle purple enamel inlays on the tsuba matching TARA's waist rope
+  const inlayGeo = track(new THREE.OctahedronGeometry(0.095));
+  const inlayCoords: Array<[number, number]> = [
+    [0.74, 0],
+    [-0.74, 0],
+    [0, 0.68],
+    [0, -0.68],
+  ];
+  for (let i = 0; i < inlayCoords.length; i++) {
+    const [ix, iz] = inlayCoords[i]!;
+    const inlay = new THREE.Mesh(inlayGeo, katanaAccentMat);
+    inlay.position.set(ix, 0.009, iz);
+    inlay.scale.set(0.95, 0.06, 0.95);
+    guardMesh.add(inlay);
+  }
+
+  // Dark charcoal handle (tsuka)
+  const handleGeo = track(createCurvedOvalShaftGeometry(0.012, 0.305, 0.023, 0.016, 0.021, 0.015, 10, 14));
+  const handleMesh = new THREE.Mesh(handleGeo, katanaHandleMat);
+  handleMesh.name = "katana_handle";
+  addOutline(handleMesh, outlineMat, 1.06);
+  katanaGroup.add(handleMesh);
+
+  // Purple diamond-shaped grip wrapping (tsuka-ito) encircling front & back of handle
+  const wrapGroup = new THREE.Group();
+  wrapGroup.name = "katana_handle_wrap";
+  const wrapRingGeo = track(new THREE.TorusGeometry(1, 0.145, 8, 20));
+  const wrapCourses = 6;
+  for (let i = 0; i < wrapCourses; i++) {
+    const wy = 0.056 + i * 0.04;
+    const wx = katanaSoriX(wy);
+    const bandA = new THREE.Mesh(wrapRingGeo, katanaWrapMat);
+    bandA.position.set(wx, wy, 0);
+    bandA.scale.set(0.0245, 0.0185, 0.028);
+    bandA.rotation.set(Math.PI / 2, 0.62, 0);
+    wrapGroup.add(bandA);
+
+    const bandB = new THREE.Mesh(wrapRingGeo, i % 2 === 0 ? katanaAccentMat : katanaWrapMat);
+    bandB.position.set(wx, wy, 0);
+    bandB.scale.set(0.0245, 0.0185, 0.028);
+    bandB.rotation.set(Math.PI / 2, -0.62, 0);
+    wrapGroup.add(bandB);
+  }
+  handleMesh.add(wrapGroup);
+
+  // Subtle metallic menuki ornaments tucked at mid-grip on both sides
+  const menukiGeo = track(new THREE.OctahedronGeometry(0.0065));
+  const midWrapY = 0.165;
+  const menukiFront = new THREE.Mesh(menukiGeo, katanaMetalMat);
+  menukiFront.name = "katana_handle_menuki";
+  menukiFront.position.set(katanaSoriX(midWrapY), midWrapY, 0.0175);
+  menukiFront.scale.set(1.1, 1.35, 0.55);
+  handleMesh.add(menukiFront);
+  const menukiBack = new THREE.Mesh(menukiGeo, katanaMetalMat);
+  menukiBack.position.set(katanaSoriX(midWrapY), midWrapY, -0.0175);
+  menukiBack.scale.set(1.1, 1.35, 0.55);
+  handleMesh.add(menukiBack);
+
+  // Metallic handle collar (fuchi) above guard
+  const fuchiGeo = track(createCurvedOvalShaftGeometry(0.012, 0.04, 0.026, 0.0185, 0.026, 0.0185, 2, 14));
+  const fuchiMesh = new THREE.Mesh(fuchiGeo, katanaMetalMat);
+  fuchiMesh.name = "katana_handle_fuchi";
+  addOutline(fuchiMesh, outlineMat, 1.06);
+  handleMesh.add(fuchiMesh);
+
+  // Metallic pommel cap (kashira) + subtle purple cord ring
+  const kashiraGeo = track(createCurvedOvalShaftGeometry(0.286, 0.318, 0.024, 0.0175, 0.019, 0.014, 3, 14));
+  const kashiraMesh = new THREE.Mesh(kashiraGeo, katanaMetalMat);
+  kashiraMesh.name = "katana_handle_kashira";
+  addOutline(kashiraMesh, outlineMat, 1.06);
+  handleMesh.add(kashiraMesh);
+
+  const pommelRingGeo = track(new THREE.TorusGeometry(0.011, 0.0032, 8, 16));
+  const pommelRing = new THREE.Mesh(pommelRingGeo, katanaAccentMat);
+  pommelRing.position.set(katanaSoriX(0.324), 0.324, 0);
+  pommelRing.rotation.y = Math.PI / 2;
+  handleMesh.add(pommelRing);
+
+  // Dark navy/black curved scabbard (saya), cracked open below the habaki so
+  // the gleaming metallic silver blade and edge remain visibly exposed.
+  const scabbardGeo = track(
+    createCurvedOvalShaftGeometry(-0.155, -0.905, 0.03, 0.018, 0.025, 0.015, 22, 14),
+  );
+  const scabbardMesh = new THREE.Mesh(scabbardGeo, katanaScabbardMat);
+  scabbardMesh.name = "katana_scabbard";
+  addOutline(scabbardMesh, outlineMat, 1.055);
+  katanaGroup.add(scabbardMesh);
+
+  // Scabbard mouth collar (koiguchi) with purple accent ring
+  const koiguchiGeo = track(
+    createCurvedOvalShaftGeometry(-0.15, -0.192, 0.0335, 0.0205, 0.032, 0.0198, 3, 14),
+  );
+  const koiguchiMesh = new THREE.Mesh(koiguchiGeo, katanaMetalMat);
+  koiguchiMesh.name = "katana_scabbard_koiguchi";
+  addOutline(koiguchiMesh, outlineMat, 1.06);
+  scabbardMesh.add(koiguchiMesh);
+
+  const koiguchiTrimGeo = track(new THREE.TorusGeometry(1, 0.14, 8, 20));
+  const koiguchiTrim = new THREE.Mesh(koiguchiTrimGeo, katanaAccentMat);
+  koiguchiTrim.position.set(katanaSoriX(-0.198), -0.198, 0);
+  koiguchiTrim.rotation.x = Math.PI / 2;
+  koiguchiTrim.scale.set(0.0315, 0.0195, 0.032);
+  scabbardMesh.add(koiguchiTrim);
+
+  // Kurikata mounting collar & purple braided sageo cord wraps
+  const kurikataGeo = track(
+    createCurvedOvalShaftGeometry(-0.265, -0.345, 0.0325, 0.0198, 0.0318, 0.0194, 4, 14),
+  );
+  const kurikataMesh = new THREE.Mesh(kurikataGeo, katanaWrapMat);
+  kurikataMesh.name = "katana_scabbard_kurikata";
+  addOutline(kurikataMesh, outlineMat, 1.06);
+  scabbardMesh.add(kurikataMesh);
+
+  const sageoRingGeo = track(new THREE.TorusGeometry(1, 0.15, 8, 20));
+  for (let i = 0; i < 3; i++) {
+    const sy = -0.278 - i * 0.025;
+    const sageo = new THREE.Mesh(sageoRingGeo, i === 1 ? katanaAccentMat : katanaWrapMat);
+    sageo.position.set(katanaSoriX(sy), sy, 0);
+    sageo.rotation.x = Math.PI / 2 + (i === 1 ? 0.14 : -0.1);
+    sageo.scale.set(0.0345, 0.022, 0.035);
+    scabbardMesh.add(sageo);
+  }
+
+  // Mid-scabbard metallic band & subtle purple accent trim
+  const midBandGeo = track(
+    createCurvedOvalShaftGeometry(-0.56, -0.595, 0.0298, 0.0182, 0.0294, 0.0179, 2, 14),
+  );
+  const midBand = new THREE.Mesh(midBandGeo, katanaMetalMat);
+  midBand.name = "katana_scabbard_band";
+  addOutline(midBand, outlineMat, 1.06);
+  scabbardMesh.add(midBand);
+
+  const midTrim = new THREE.Mesh(koiguchiTrimGeo, katanaAccentMat);
+  midTrim.position.set(katanaSoriX(-0.602), -0.602, 0);
+  midTrim.rotation.x = Math.PI / 2;
+  midTrim.scale.set(0.029, 0.018, 0.028);
+  scabbardMesh.add(midTrim);
+
+  // Scabbard bottom end cap (kojiri)
+  const kojiriGeo = track(
+    createCurvedOvalShaftGeometry(-0.88, -0.945, 0.0278, 0.017, 0.0215, 0.013, 4, 14),
+  );
+  const kojiriMesh = new THREE.Mesh(kojiriGeo, katanaMetalMat);
+  kojiriMesh.name = "katana_scabbard_kojiri";
+  addOutline(kojiriMesh, outlineMat, 1.06);
+  scabbardMesh.add(kojiriMesh);
+
+  // Rear mounting strap connecting the scabbard's upper collar cleanly into the
+  // back of the tunic (well above the purple waist rope) so the katana never
+  // reads as floating separately from TARA's body when viewed from the side.
+  const mountStrapGeo = track(new THREE.BoxGeometry(0.038, 0.052, 0.19));
+  const mountStrap = new THREE.Mesh(mountStrapGeo, sashTrimMat);
+  mountStrap.name = "katana_mount_strap";
+  mountStrap.position.set(katanaSoriX(-0.305), -0.305, 0.095);
+  addOutline(mountStrap, outlineMat, 1.06);
+  katanaGroup.add(mountStrap);
 
   // ============================================================
   // 3D WARDROBE ATTACHMENTS (mapped cleanly to bone groups!)
