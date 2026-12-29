@@ -144,6 +144,13 @@ export type HistoryRow = {
   topic: string;
 };
 export type Answer = { id: string; answer: string };
+export type GoogleAuthResponse = {
+  authenticated: boolean;
+  student: string;
+  email: string;
+  name: string;
+  picture: string;
+};
 
 let csrfToken: string | null = null;
 export const resetCsrf = () => {
@@ -196,6 +203,20 @@ export const api = {
     request<{ student: string; saved: boolean }>("/api/student", post({ student })),
   clearStudent: () =>
     request<{ student: string; cleared: boolean }>("/api/student", { method: "DELETE" }),
+  googleSignIn: async (id_token: string) => {
+    const res = await request<GoogleAuthResponse>("/api/auth/google", post({ id_token }));
+    resetCsrf(); // Backend rotates CSRF token on Google sign-in without returning it.
+    return res;
+  },
+  authMe: () => request<GoogleAuthResponse>("/api/auth/me"),
+  authLogout: async () => {
+    const res = await request<{ authenticated: boolean; logged_out: boolean }>(
+      "/api/auth/logout",
+      { method: "POST" },
+    );
+    resetCsrf();
+    return res;
+  },
   quiz: (stage: "diagnostic" | "practice", topic: string) =>
     request<QuizResponse>(`/api/quiz${q({ stage, topic })}`),
   check: (topic: string, id: string, answer: string) =>
