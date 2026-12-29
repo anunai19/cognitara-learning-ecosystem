@@ -1,4 +1,4 @@
-﻿import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles, X } from "lucide-react";
 import { Component, useState, type ErrorInfo, type ReactNode } from "react";
