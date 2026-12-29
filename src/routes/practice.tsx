@@ -11,7 +11,6 @@ import {
   WithTopics,
   topicSearch,
 } from "@/components/cognitara/Api";
-import { BigOShowdown } from "@/components/cognitara/BigOShowdown";
 import { QuestionCard, Score } from "@/components/cognitara/Quiz";
 import { PageHeader, Panel, btn, btnGhost } from "@/components/cognitara/ui";
 import { api, ApiError, type CheckResponse, type Question } from "@/lib/cognitara/api";
@@ -45,7 +44,6 @@ function Page() {
           </WithTopics>
         )}
       </RequireStudent>
-      <BigOShowdown />
     </div>
   );
 }
