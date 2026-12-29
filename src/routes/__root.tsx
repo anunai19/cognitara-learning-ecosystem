@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CognitaraProvider } from "../lib/cognitara/store";
 import { SiteNav, Footer } from "../components/cognitara/SiteNav";
 import { Particles } from "../components/cognitara/Particles";
+import { FloatingCompanion } from "../components/cognitara/FloatingCompanion";
 
 function NotFoundComponent() {
   return (
@@ -135,6 +136,7 @@ function RootComponent() {
         <SiteNav />
         <main className="min-h-[70vh]"><Outlet /></main>
         <Footer />
+        <FloatingCompanion />
       </CognitaraProvider>
     </QueryClientProvider>
   );

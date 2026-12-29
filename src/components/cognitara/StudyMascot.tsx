@@ -233,7 +233,13 @@ export function StudyMascot({
     <Panel className="mb-8 border-primary/25 bg-background/60">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-border/70 bg-background/50 p-4 sm:flex-row sm:gap-5 lg:w-[340px] lg:flex-col lg:text-center">
-          <MascotSvg mood={mood} equipped={wardrobe.equipped} />
+          <div className={cn("h-40 w-40 overflow-hidden rounded-2xl border-2", mood === "sad" ? "border-amber-400/70" : mood === "happy" ? "border-primary shadow-[0_0_24px_rgba(74,222,128,0.35)]" : "border-border")}>
+            <img
+              src={mood === "sad" ? "/companion-sad.png" : mood === "happy" ? "/companion-happy.png" : "/companion-focused.png"}
+              alt={`Companion feeling ${mood}`}
+              className={cn("h-full w-full object-cover object-top transition duration-300", mood === "happy" && "scale-105")}
+            />
+          </div>
           <div>
             <p
               className={cn(
