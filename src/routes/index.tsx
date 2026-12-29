@@ -1,4 +1,3 @@
-import forestAsset from "@/assets/cognitara-forest.png.asset.json";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Approaches, Features, HowItWorks, LearningTimeEvidence } from "@/components/cognitara/Sections";
@@ -31,12 +30,28 @@ function Index() {
     <>
       <section className="home-hero">
         <img
-          src={forestAsset.url}
+          src="/hero-tree.png"
           alt="A crystalline intelligence seed suspended among luminous fern leaves and living roots"
           className="home-hero-image"
           fetchPriority="high"
         />
         <div className="home-hero-shade" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-background to-transparent"
+        />
+        <div className="pointer-events-none absolute bottom-12 right-8 z-20 hidden rounded-2xl border border-primary/25 bg-background/60 px-5 py-4 backdrop-blur-md lg:block">
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span className="size-2 rounded-full bg-mint shadow-glow" />
+            Recursion ? Base Case
+          </p>
+          <p className="mt-1.5 font-display text-lg font-semibold text-foreground">
+            <span className="text-mint">50%</span> ? 100%
+          </p>
+          <div className="mt-2 h-1.5 w-48 overflow-hidden rounded-full bg-muted">
+            <div className="h-full w-full rounded-full bg-glow" />
+          </div>
+        </div>
         <div className="home-hero-inner">
           <div className="home-hero-copy animate-fade-up">
             <p className="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-mint">
