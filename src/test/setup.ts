@@ -18,3 +18,36 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// Mock 2D canvas for Three.js anime face texture tests
+const mockGradient = {
+  addColorStop: () => {},
+};
+
+const mockCanvasContext = {
+  fillStyle: "",
+  strokeStyle: "",
+  lineWidth: 1,
+  lineCap: "round",
+  save: () => {},
+  restore: () => {},
+  beginPath: () => {},
+  closePath: () => {},
+  moveTo: () => {},
+  lineTo: () => {},
+  quadraticCurveTo: () => {},
+  ellipse: () => {},
+  arc: () => {},
+  fill: () => {},
+  stroke: () => {},
+  clip: () => {},
+  fillRect: () => {},
+  createRadialGradient: () => mockGradient,
+  createLinearGradient: () => mockGradient,
+};
+
+Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+  configurable: true,
+  value: (contextId: string) =>
+    contextId === "2d" ? mockCanvasContext : null,
+});

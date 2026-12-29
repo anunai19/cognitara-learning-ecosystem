@@ -1,46 +1,58 @@
-﻿import { Check, Lock, ShoppingBag, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  Bookmark,
+  Check,
+  ImagePlus,
+  Layers,
+  Lock,
+  RotateCcw,
+  Save,
+  SlidersHorizontal,
+  Sparkles,
+  Trash2,
+  UserCheck,
+  X,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CustomClothingPanel } from "@/components/cognitara/CustomClothingPanel";
+import {
+  TaraAvatar,
+  type TaraMood,
+  type TaraViewMode,
+} from "@/components/cognitara/TaraAvatar";
 import { Panel } from "@/components/cognitara/ui";
+import { useWardrobe } from "@/lib/cognitara/useWardrobe";
 import type { GrowthSummary } from "@/lib/cognitara/growth";
+import {
+  CATEGORY_MAP,
+  WARDROBE_CATEGORIES,
+  computeWardrobeXp,
+  getAllItems,
+  getEquippedCount,
+  getItemById,
+  hasLowerBodyEquipped,
+  isItemOwned,
+  type ClothingCategory,
+  type SavedOutfit,
+  type WardrobeItem,
+  type WardrobeState,
+} from "@/lib/cognitara/wardrobe";
 import { cn } from "@/lib/utils";
 
-type Slot = "head" | "outfit" | "accessory";
-type Mood = "sad" | "focused" | "happy";
+type ActiveTab = "all" | ClothingCategory | "custom" | "saved";
 
-type ShopItem = {
-  id: string;
-  name: string;
-  slot: Slot;
-  cost: number;
-};
-
-const SHOP_ITEMS: readonly ShopItem[] = [
-  { id: "sprout-hat", name: "Leaf Sprout", slot: "head", cost: 40 },
-  { id: "study-glasses", name: "Coder Glasses", slot: "accessory", cost: 60 },
-  { id: "mint-scarf", name: "Mint Scarf", slot: "outfit", cost: 80 },
-  { id: "wizard-hat", name: "DSA Wizard Hat", slot: "head", cost: 130 },
-  { id: "green-hoodie", name: "Emerald Hoodie", slot: "outfit", cost: 160 },
-  { id: "gold-crown", name: "Mastery Crown", slot: "head", cost: 250 },
-] as const;
-
-type WardrobeState = {
-  owned: string[];
-  equipped: Partial<Record<Slot, string>>;
-};
-
-function getMood(latestPct: number | null): { mood: Mood; title: string; message: string } {
+function getMood(latestPct: number | null): { mood: TaraMood; title: string; message: string } {
   if (latestPct == null) {
     return {
       mood: "focused",
       title: "Ready to learn!",
-      message: "Take your first quiz to earn XP and cheer me up.",
+      message: "Dress TARA up, then take quizzes to unlock more gear with XP.",
     };
   }
   if (latestPct < 50) {
     return {
       mood: "sad",
       title: "Feeling a bit down...",
-      message: `Scored ${latestPct}%. Don't worry — review the weak concepts and we'll bounce back!`,
+      message: `Scored ${latestPct}%. Don't worry — review weak concepts and we'll bounce back!`,
     };
   }
   if (latestPct < 70) {
@@ -53,130 +65,29 @@ function getMood(latestPct: number | null): { mood: Mood; title: string; message
   return {
     mood: "happy",
     title: "So proud of you!",
-    message: `Scored ${latestPct}%! You're crushing it — spend your XP on a new outfit.`,
+    message: `Scored ${latestPct}%! Spend your earned XP to unlock fresh outfits.`,
   };
 }
 
-function MascotSvg({ mood, equipped }: { mood: Mood; equipped: Partial<Record<Slot, string>> }) {
-  const head = equipped.head;
-  const outfit = equipped.outfit;
-  const acc = equipped.accessory;
+const CHECKER_STYLE = {
+  backgroundImage:
+    "linear-gradient(45deg, rgba(110,231,183,0.08) 25%, transparent 25%), linear-gradient(-45deg, rgba(110,231,183,0.08) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(110,231,183,0.08) 75%), linear-gradient(-45deg, transparent 75%, rgba(110,231,183,0.08) 75%)",
+  backgroundSize: "14px 14px",
+  backgroundPosition: "0 0, 0 7px, 7px -7px, -7px 0px",
+};
 
+function OutfitMiniPreview({ outfit, state, mood }: { outfit: SavedOutfit; state: WardrobeState; mood: TaraMood }) {
+  const miniState: WardrobeState = { ...state, equipped: outfit.equipped };
+  const lower = Boolean(outfit.equipped.pants || outfit.equipped.shoes);
   return (
-    <svg viewBox="0 0 180 200" className="h-44 w-40 shrink-0" aria-label={`Study companion feeling ${mood}`}>
-      {/* Soft shadow */}
-      <ellipse cx="90" cy="184" rx="44" ry="8" fill="rgba(74,222,128,0.16)" />
-
-      {/* Happy sparkles */}
-      {mood === "happy" && (
-        <g fill="#d9f99d">
-          <circle cx="32" cy="52" r="4" />
-          <circle cx="148" cy="44" r="3.5" />
-          <circle cx="144" cy="96" r="3" />
-          <circle cx="38" cy="108" r="2.5" />
-        </g>
-      )}
-
-      {/* Body */}
-      <path
-        d="M54 128 C54 114 126 114 126 128 L132 170 C132 178 122 182 90 182 C58 182 48 178 48 170 Z"
-        fill={outfit === "green-hoodie" ? "#15803d" : "#1f3a2e"}
-        stroke={outfit === "green-hoodie" ? "#4ade80" : "#2f5e48"}
-        strokeWidth="2.5"
+    <div className="w-16 shrink-0 overflow-hidden rounded-xl border border-primary/30 bg-[#0b1714]">
+      <TaraAvatar
+        wardrobe={miniState}
+        mood={mood}
+        viewMode={lower ? "full" : "portrait"}
+        imgAlt={outfit.name}
       />
-
-      {/* Hoodie detail */}
-      {outfit === "green-hoodie" && (
-        <g stroke="#86efac" strokeWidth="2" strokeLinecap="round" fill="none">
-          <path d="M78 124 L78 148 M102 124 L102 148" />
-          <rect x="68" y="152" width="44" height="18" rx="6" fill="#166534" strokeOpacity="0.6" />
-        </g>
-      )}
-
-      {/* Scarf */}
-      {outfit === "mint-scarf" && (
-        <g>
-          <rect x="52" y="114" width="76" height="14" rx="7" fill="#4ade80" />
-          <path d="M104 124 L118 152 L106 156 L96 126 Z" fill="#22c55e" />
-        </g>
-      )}
-
-      {/* Head */}
-      <circle cx="90" cy="84" r="42" fill="#e6f7ec" stroke="#4ade80" strokeWidth="3" />
-
-      {/* Cheeks */}
-      {mood === "happy" && (
-        <g fill="#f472b6" fillOpacity="0.35">
-          <circle cx="64" cy="96" r="7" />
-          <circle cx="116" cy="96" r="7" />
-        </g>
-      )}
-
-      {/* Eyes */}
-      {mood === "happy" ? (
-        <g fill="none" stroke="#0f291e" strokeWidth="3.5" strokeLinecap="round">
-          <path d="M68 82 Q75 74 82 82" />
-          <path d="M98 82 Q105 74 112 82" />
-        </g>
-      ) : mood === "sad" ? (
-        <g>
-          <circle cx="75" cy="82" r="4.5" fill="#0f291e" />
-          <circle cx="105" cy="82" r="4.5" fill="#0f291e" />
-          <path d="M66 72 L81 76 M114 72 L99 76" stroke="#0f291e" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M72 91 Q70 98 73 102" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round" />
-        </g>
-      ) : (
-        <g>
-          <circle cx="75" cy="82" r="4.8" fill="#0f291e" />
-          <circle cx="105" cy="82" r="4.8" fill="#0f291e" />
-          <circle cx="76.5" cy="80.5" r="1.6" fill="#fff" />
-          <circle cx="106.5" cy="80.5" r="1.6" fill="#fff" />
-        </g>
-      )}
-
-      {/* Glasses */}
-      {acc === "study-glasses" && (
-        <g fill="none" stroke="#0f291e" strokeWidth="2.6">
-          <rect x="61" y="72" width="26" height="19" rx="6" />
-          <rect x="93" y="72" width="26" height="19" rx="6" />
-          <line x1="87" y1="81" x2="93" y2="81" />
-        </g>
-      )}
-
-      {/* Mouth */}
-      {mood === "happy" ? (
-        <path d="M76 98 Q90 112 104 98" fill="none" stroke="#0f291e" strokeWidth="3" strokeLinecap="round" />
-      ) : mood === "sad" ? (
-        <path d="M78 106 Q90 96 102 106" fill="none" stroke="#0f291e" strokeWidth="3" strokeLinecap="round" />
-      ) : (
-        <path d="M80 101 Q90 105 100 101" fill="none" stroke="#0f291e" strokeWidth="2.8" strokeLinecap="round" />
-      )}
-
-      {/* Head items */}
-      {head === "sprout-hat" && (
-        <g>
-          <path d="M90 42 L90 26" stroke="#16a34a" strokeWidth="4" strokeLinecap="round" />
-          <ellipse cx="78" cy="24" rx="11" ry="6" transform="rotate(-24 78 24)" fill="#4ade80" />
-          <ellipse cx="102" cy="23" rx="11" ry="6" transform="rotate(24 102 23)" fill="#22c55e" />
-        </g>
-      )}
-      {head === "wizard-hat" && (
-        <g>
-          <ellipse cx="90" cy="46" rx="46" ry="9" fill="#312e81" stroke="#818cf8" strokeWidth="2" />
-          <path d="M56 44 L90 6 L124 44 Z" fill="#3730a3" stroke="#818cf8" strokeWidth="2" />
-          <circle cx="90" cy="24" r="4" fill="#fde047" />
-        </g>
-      )}
-      {head === "gold-crown" && (
-        <path
-          d="M58 46 L62 20 L78 34 L90 14 L102 34 L118 20 L122 46 Z"
-          fill="#facc15"
-          stroke="#ca8a04"
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-        />
-      )}
-    </svg>
+    </div>
   );
 }
 
@@ -187,125 +98,653 @@ export function StudyMascot({
   growth: GrowthSummary;
   latestPct: number | null;
 }) {
-  const storageKey = "cognitara-wardrobe-v1";
-  const [wardrobe, setWardrobe] = useState<WardrobeState>({ owned: [], equipped: {} });
+  const {
+    studentKey,
+    wardrobe,
+    equipOrUnlock,
+    unequipCategory,
+    resetAll,
+    saveOutfit,
+    wearSavedOutfit,
+    removeSavedOutfit,
+    saveCustomClothing,
+    removeCustomClothing,
+  } = useWardrobe();
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(storageKey);
-      if (saved) setWardrobe(JSON.parse(saved) as WardrobeState);
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
+  const [activeTab, setActiveTab] = useState<ActiveTab>("all");
+  const [viewMode, setViewMode] = useState<TaraViewMode>("portrait");
+  const didAutoFrame = useRef(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<WardrobeItem | null>(null);
+  const [draftItem, setDraftItem] = useState<WardrobeItem | null>(null);
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [outfitName, setOutfitName] = useState("");
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  function save(next: WardrobeState) {
-    setWardrobe(next);
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  const spentXp = SHOP_ITEMS.filter((i) => wardrobe.owned.includes(i.id)).reduce((s, i) => s + i.cost, 0);
-  const availableXp = Math.max(0, growth.xp - spentXp);
+  const { availableXp, spentXp } = useMemo(
+    () => computeWardrobeXp(growth.xp, wardrobe.owned),
+    [growth.xp, wardrobe.owned],
+  );
   const { mood, title, message } = getMood(latestPct);
+  const allItems = useMemo(() => getAllItems(wardrobe), [wardrobe]);
+  const equippedCount = getEquippedCount(wardrobe);
+  const lowerActive = hasLowerBodyEquipped(wardrobe);
 
-  function handleItem(item: ShopItem) {
-    const owned = wardrobe.owned.includes(item.id);
-    if (!owned) {
-      if (availableXp < item.cost) return;
-      save({
-        owned: [...wardrobe.owned, item.id],
-        equipped: { ...wardrobe.equipped, [item.slot]: item.id },
-      });
+  // If the restored outfit includes Pants or Shoes on load, start in Full-Frame
+  // so every restored layer is immediately visible without hiding lower garments.
+  useEffect(() => {
+    if (!didAutoFrame.current && lowerActive) {
+      didAutoFrame.current = true;
+      setViewMode("full");
+    }
+  }, [lowerActive]);
+
+  const showNotice = (msg: string) => {
+    setStatusMsg(msg);
+    window.setTimeout(() => {
+      setStatusMsg((curr) => (curr === msg ? null : curr));
+    }, 2600);
+  };
+
+  // Switch automatically to full-frame when previewing or equipping Pants/Shoes
+  const effectiveViewMode: TaraViewMode =
+    draftItem && CATEGORY_MAP[draftItem.category].frame === "lower"
+      ? "full"
+      : viewMode;
+
+  const filteredItems = useMemo(() => {
+    if (activeTab === "all") return allItems;
+    if (activeTab === "custom") return wardrobe.customItems;
+    if (activeTab === "saved") return [];
+    return allItems.filter((item) => item.category === activeTab);
+  }, [activeTab, allItems, wardrobe.customItems]);
+
+  const equippedEntries = useMemo(() => {
+    return WARDROBE_CATEGORIES.map((cat) => {
+      const id = wardrobe.equipped[cat.id];
+      const item = id ? getItemById(wardrobe, id) : null;
+      return item ? { category: cat, item } : null;
+    }).filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  }, [wardrobe]);
+
+  function handleItemAction(item: WardrobeItem) {
+    const owned = isItemOwned(wardrobe, item);
+    const wasEquipped = wardrobe.equipped[item.category] === item.id;
+    const didUnlock = equipOrUnlock(item, growth.xp);
+
+    if (!owned && !didUnlock) {
+      showNotice(`Need ${item.cost - availableXp} more XP to unlock ${item.name}.`);
       return;
     }
-    const isEquipped = wardrobe.equipped[item.slot] === item.id;
-    const nextEquipped = { ...wardrobe.equipped };
-    if (isEquipped) delete nextEquipped[item.slot];
-    else nextEquipped[item.slot] = item.id;
-    save({ owned: wardrobe.owned, equipped: nextEquipped });
+
+    if (!wasEquipped && item.frame === "lower") {
+      setViewMode("full");
+    }
+
+    if (didUnlock) showNotice(`Unlocked & equipped ${item.name}!`);
+    else if (wasEquipped) showNotice(`Removed ${item.name}.`);
+    else showNotice(`Equipped ${item.name}.`);
+  }
+
+  function handleSaveOutfit() {
+    const clean = outfitName.trim();
+    if (!clean) return;
+    if (!equippedCount) {
+      showNotice("Equip at least one item before saving an outfit.");
+      return;
+    }
+    saveOutfit(clean);
+    setOutfitName("");
+    setSaveDialogOpen(false);
+    setActiveTab("saved");
+    showNotice(`Saved outfit "${clean}".`);
+  }
+
+  function handleOpenUpload(item: WardrobeItem | null = null) {
+    setEditingItem(item);
+    setUploadOpen(true);
+    setSaveDialogOpen(false);
+  }
+
+  function handleSaveCustom(item: WardrobeItem) {
+    saveCustomClothing(item, true);
+    if (CATEGORY_MAP[item.category].frame === "lower") setViewMode("full");
+    showNotice(editingItem ? `Updated ${item.name}.` : `Saved & equipped ${item.name}!`);
+  }
+
+  function handleDeleteCustom(item: WardrobeItem) {
+    removeCustomClothing(item.id);
+    setConfirmDeleteId(null);
+    showNotice(`Deleted ${item.name}.`);
   }
 
   return (
-    <Panel className="mb-8 border-primary/25 bg-background/60">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-border/70 bg-background/50 p-4 sm:flex-row sm:gap-5 lg:w-[340px] lg:flex-col lg:text-center">
-          <div className={cn("h-40 w-40 overflow-hidden rounded-2xl border-2", mood === "sad" ? "border-amber-400/70" : mood === "happy" ? "border-primary shadow-[0_0_24px_rgba(74,222,128,0.35)]" : "border-border")}>
-            <img
-              src={mood === "sad" ? "/companion-sad.png" : mood === "happy" ? "/companion-happy.png" : "/companion-focused.png"}
-              alt={`Companion feeling ${mood}`}
-              className={cn("h-full w-full object-cover object-top transition duration-300", mood === "happy" && "scale-105")}
-            />
-          </div>
-          <div>
-            <p
+    <Panel className="mb-8 overflow-visible border-primary/30 bg-background/65 p-4 sm:p-6">
+      {/* Header bar */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-4">
+        <div>
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-mint">
+            <Sparkles className="size-3.5" /> TARA Anime Dress-Up Wardrobe
+          </p>
+          <h3 className="mt-1 font-display text-2xl font-semibold text-foreground">
+            Customize your study companion
+          </h3>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            title={`Total earned XP: ${growth.xp} · Spent on unlocks: ${spentXp}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-primary/35 bg-primary/15 px-3.5 py-1.5 text-xs font-semibold text-mint"
+          >
+            <Sparkles className="size-3.5" /> {availableXp} XP available
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-3 py-1.5 text-xs text-muted-foreground">
+            <Layers className="size-3.5 text-mint" /> {equippedCount} equipped
+          </span>
+        </div>
+      </div>
+
+      {statusMsg && (
+        <div
+          role="status"
+          className="mb-4 flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3.5 py-2 text-xs font-medium text-mint animate-fade-up"
+        >
+          <Check className="size-3.5 shrink-0" />
+          <span>{statusMsg}</span>
+        </div>
+      )}
+
+      {/* Main anime-game split layout: Large sticky TARA preview left + Wardrobe controls right */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:items-start">
+        {/* LEFT: Large Live Character Stage */}
+        <div className="flex flex-col gap-3 lg:sticky lg:top-20">
+          <div className="overflow-hidden rounded-2xl border border-primary/35 bg-gradient-to-b from-[#112822] via-[#0c1d19] to-[#081310] p-3 shadow-[0_0_40px_-14px_rgba(52,211,153,0.45)]">
+            {/* Stage top bar: mood & view toggle */}
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span
+                className={cn(
+                  "rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+                  mood === "sad"
+                    ? "border-amber-400/50 bg-amber-400/10 text-amber-300"
+                    : mood === "happy"
+                      ? "border-primary/50 bg-primary/15 text-mint"
+                      : "border-border bg-background/60 text-muted-foreground",
+                )}
+              >
+                {draftItem ? "Live Preview" : title}
+              </span>
+
+              <div className="inline-flex rounded-full border border-border bg-background/70 p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("portrait")}
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 font-medium transition",
+                    effectiveViewMode === "portrait"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  Portrait
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("full")}
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 font-medium transition",
+                    effectiveViewMode === "full"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  Full-Frame
+                </button>
+              </div>
+            </div>
+
+            {/* Live Layered Character Canvas */}
+            <div
+              data-tara-stage="main"
               className={cn(
-                "text-xs font-semibold uppercase tracking-wider",
-                mood === "sad" ? "text-amber-400" : mood === "happy" ? "text-mint" : "text-muted-foreground",
+                "relative mx-auto overflow-hidden rounded-xl border-2 transition-all duration-300",
+                mood === "sad"
+                  ? "border-amber-400/60"
+                  : mood === "happy"
+                    ? "border-primary/80 shadow-[0_0_28px_rgba(74,222,128,0.28)]"
+                    : "border-primary/40",
+                effectiveViewMode === "full" ? "max-w-[290px] sm:max-w-[320px]" : "w-full",
               )}
             >
-              Tara · Study Buddy
-            </p>
-            <h3 className="mt-1 font-display text-xl font-semibold text-foreground">{title}</h3>
-            <p className="mt-1 text-xs text-muted-foreground">{message}</p>
+              <TaraAvatar
+                wardrobe={wardrobe}
+                mood={mood}
+                viewMode={effectiveViewMode}
+                previewItem={draftItem}
+                imgAlt={`TARA study companion feeling ${mood}`}
+              />
+            </div>
+
+            <p className="mt-2.5 text-center text-xs text-muted-foreground">{message}</p>
+            {lowerActive && effectiveViewMode === "portrait" && (
+              <button
+                type="button"
+                onClick={() => setViewMode("full")}
+                className="mt-2 w-full rounded-lg border border-primary/35 bg-primary/10 px-2.5 py-1.5 text-[11px] font-semibold text-mint hover:bg-primary/20"
+              >
+                Pants / Shoes equipped — switch to Full-Frame view →
+              </button>
+            )}
+          </div>
+
+          {/* Stage Action Buttons */}
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => handleOpenUpload(null)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-primary/45 bg-primary/15 px-3 py-2.5 text-xs font-semibold text-mint transition hover:bg-primary/25"
+            >
+              <ImagePlus className="size-3.5" /> Upload
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSaveDialogOpen((v) => !v);
+                setUploadOpen(false);
+              }}
+              disabled={!equippedCount}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary/70 px-3 py-2.5 text-xs font-semibold text-foreground transition hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Save className="size-3.5" /> Save Look
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                resetAll();
+                showNotice("Outfit reset. All unlocked items remain saved.");
+              }}
+              disabled={!equippedCount}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background/60 px-3 py-2.5 text-xs font-semibold text-muted-foreground transition hover:border-destructive/50 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <RotateCcw className="size-3.5" /> Reset
+            </button>
+          </div>
+
+          {/* Inline Save Outfit drawer */}
+          {saveDialogOpen && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSaveOutfit();
+              }}
+              className="rounded-xl border border-primary/35 bg-background/80 p-3"
+            >
+              <label htmlFor="save-outfit-name" className="mb-1.5 block text-xs font-semibold text-foreground">
+                Save current outfit
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="save-outfit-name"
+                  type="text"
+                  value={outfitName}
+                  maxLength={48}
+                  onChange={(e) => setOutfitName(e.target.value)}
+                  placeholder="e.g. Exam Night Wizard"
+                  className="min-w-0 flex-1 rounded-lg border border-input bg-background/60 px-3 py-1.5 text-xs text-foreground outline-hidden focus:border-primary"
+                />
+                <button
+                  type="submit"
+                  disabled={!outfitName.trim()}
+                  className="rounded-lg bg-glow px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-40"
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Currently Equipped Quick-Remove Chips */}
+          <div className="rounded-xl border border-border/80 bg-background/45 p-3">
+            <div className="mb-2 flex items-center justify-between text-[11px]">
+              <span className="font-semibold uppercase tracking-wider text-muted-foreground">
+                Currently Equipped
+              </span>
+              <span className="text-muted-foreground" title={`Profile key: ${studentKey}`}>
+                <UserCheck className="mr-1 inline size-3 text-mint" />
+                Saved locally
+              </span>
+            </div>
+            {equippedEntries.length ? (
+              <div className="flex flex-wrap gap-1.5">
+                {equippedEntries.map(({ category, item }) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={() => {
+                      unequipCategory(category.id);
+                      showNotice(`Removed ${item.name}.`);
+                    }}
+                    title={`Remove ${item.name}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/15 px-2.5 py-1 text-[11px] font-medium text-mint transition hover:border-destructive/60 hover:bg-destructive/15 hover:text-destructive"
+                  >
+                    <span>{item.name}</span>
+                    <X className="size-3" />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                No layers equipped yet. Click <strong className="text-foreground">Wear</strong> on
+                any item to dress TARA!
+              </p>
+            )}
           </div>
         </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 font-semibold text-foreground">
-              <ShoppingBag className="size-4 text-mint" /> Companion Wardrobe
-            </h3>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-mint">
-              <Sparkles className="size-3.5" /> {availableXp} XP available
-            </span>
-          </div>
+        {/* RIGHT: Categories, Thumbnails, Custom Upload & Saved Outfits */}
+        <div className="min-w-0 space-y-4">
+          {uploadOpen && (
+            <CustomClothingPanel
+              editingItem={editingItem}
+              onDraftChange={setDraftItem}
+              onSave={handleSaveCustom}
+              onDelete={(id) => {
+                const target = wardrobe.customItems.find((i) => i.id === id);
+                if (target) handleDeleteCustom(target);
+              }}
+              onClose={() => {
+                setUploadOpen(false);
+                setEditingItem(null);
+                setDraftItem(null);
+              }}
+            />
+          )}
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {SHOP_ITEMS.map((item) => {
-              const owned = wardrobe.owned.includes(item.id);
-              const equipped = wardrobe.equipped[item.slot] === item.id;
-              const canBuy = availableXp >= item.cost;
+          {/* Category Pill Tabs (scroll smoothly on mobile) */}
+          <div
+            role="tablist"
+            aria-label="Clothing categories"
+            className="flex gap-1.5 overflow-x-auto pb-1.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "all"}
+              onClick={() => setActiveTab("all")}
+              className={cn(
+                "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition",
+                activeTab === "all"
+                  ? "border-primary bg-primary/20 text-mint"
+                  : "border-border bg-background/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+              )}
+            >
+              All ({allItems.length})
+            </button>
+            {WARDROBE_CATEGORIES.map((cat) => {
+              const hasEquipped = Boolean(wardrobe.equipped[cat.id]);
               return (
                 <button
-                  key={item.id}
-                  onClick={() => handleItem(item)}
-                  disabled={!owned && !canBuy}
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === cat.id}
+                  onClick={() => setActiveTab(cat.id)}
                   className={cn(
-                    "flex items-center justify-between rounded-xl border px-3.5 py-3 text-left text-sm transition",
-                    equipped
-                      ? "border-primary bg-primary/15 text-mint"
-                      : owned
-                        ? "border-border bg-background/60 text-foreground hover:border-primary/50"
-                        : canBuy
-                          ? "border-border bg-background/40 text-foreground hover:border-primary/60"
-                          : "cursor-not-allowed border-border/60 bg-background/20 text-muted-foreground opacity-60",
+                    "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition",
+                    activeTab === cat.id
+                      ? "border-primary bg-primary/20 text-mint"
+                      : hasEquipped
+                        ? "border-primary/45 bg-primary/10 text-foreground"
+                        : "border-border bg-background/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
                   )}
                 >
-                  <div>
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-[11px] capitalize text-muted-foreground">{item.slot}</p>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold">
-                    {equipped ? (
-                      <>
-                        <Check className="size-3.5" /> On
-                      </>
-                    ) : owned ? (
-                      "Wear"
-                    ) : (
-                      <>
-                        {!canBuy && <Lock className="size-3" />} {item.cost} XP
-                      </>
-                    )}
-                  </span>
+                  {hasEquipped && <span className="size-1.5 rounded-full bg-mint" />}
+                  {cat.label}
                 </button>
               );
             })}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "custom"}
+              onClick={() => setActiveTab("custom")}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition",
+                activeTab === "custom"
+                  ? "border-primary bg-primary/20 text-mint"
+                  : "border-border bg-background/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+              )}
+            >
+              <ImagePlus className="size-3" /> Custom ({wardrobe.customItems.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "saved"}
+              onClick={() => setActiveTab("saved")}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition",
+                activeTab === "saved"
+                  ? "border-primary bg-primary/20 text-mint"
+                  : "border-border bg-background/50 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+              )}
+            >
+              <Bookmark className="size-3" /> Saved ({wardrobe.savedOutfits.length})
+            </button>
           </div>
+
+          {/* SAVED OUTFITS TAB */}
+          {activeTab === "saved" ? (
+            wardrobe.savedOutfits.length ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {wardrobe.savedOutfits.map((outfit) => {
+                  const itemCount = Object.values(outfit.equipped).filter(Boolean).length;
+                  return (
+                    <div
+                      key={outfit.id}
+                      className="flex items-center gap-3 rounded-2xl border border-border bg-background/55 p-3 transition hover:border-primary/50"
+                    >
+                      <OutfitMiniPreview outfit={outfit} state={wardrobe} mood={mood} />
+                      <div className="min-w-0 flex-1">
+                        <h4 className="truncate font-semibold text-foreground">{outfit.name}</h4>
+                        <p className="text-xs text-muted-foreground">
+                          {itemCount} {itemCount === 1 ? "layer" : "layers"}
+                        </p>
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              wearSavedOutfit(outfit, growth.xp);
+                              if (outfit.equipped.pants || outfit.equipped.shoes) {
+                                setViewMode("full");
+                              }
+                              showNotice(`Applied outfit "${outfit.name}".`);
+                            }}
+                            className="rounded-lg bg-glow px-3 py-1 text-xs font-semibold text-primary-foreground hover:shadow-glow"
+                          >
+                            Wear
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              removeSavedOutfit(outfit.id);
+                              showNotice(`Deleted outfit "${outfit.name}".`);
+                            }}
+                            aria-label={`Delete outfit ${outfit.name}`}
+                            className="rounded-lg border border-border px-2 py-1 text-xs text-muted-foreground hover:border-destructive/50 hover:text-destructive"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-border bg-background/35 p-8 text-center">
+                <Bookmark className="mx-auto size-7 text-mint/70" />
+                <p className="mt-2 text-sm font-semibold text-foreground">No saved outfits yet</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Combine layers on TARA, then press <strong>Save Look</strong> to bookmark your
+                  favorite style!
+                </p>
+              </div>
+            )
+          ) : activeTab === "custom" && !wardrobe.customItems.length ? (
+            <div className="rounded-2xl border border-dashed border-primary/35 bg-background/35 p-8 text-center">
+              <ImagePlus className="mx-auto size-8 text-mint" />
+              <p className="mt-2 text-sm font-semibold text-foreground">
+                Upload your own transparent PNG clothes
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Name items, pick any of the 11 categories, preview directly on TARA, and fine-tune
+                position and size.
+              </p>
+              <button
+                type="button"
+                onClick={() => handleOpenUpload(null)}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-glow px-5 py-2 text-xs font-semibold text-primary-foreground hover:shadow-glow"
+              >
+                <ImagePlus className="size-3.5" /> Upload Clothing
+              </button>
+            </div>
+          ) : (
+            /* CLOTHING THUMBNAIL GRID */
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {filteredItems.map((item) => {
+                const owned = isItemOwned(wardrobe, item);
+                const equipped = wardrobe.equipped[item.category] === item.id;
+                const canAfford = availableXp >= item.cost;
+                const catMeta = CATEGORY_MAP[item.category];
+                const isConfirmingDelete = confirmDeleteId === item.id;
+
+                return (
+                  <div
+                    key={item.id}
+                    className={cn(
+                      "group relative flex flex-col overflow-hidden rounded-2xl border bg-background/55 transition duration-200 hover:-translate-y-0.5",
+                      equipped
+                        ? "border-primary bg-primary/10 shadow-[0_0_24px_-10px_rgba(74,222,128,0.65)]"
+                        : "border-border hover:border-primary/45",
+                    )}
+                  >
+                    {/* Equipped badge */}
+                    {equipped && (
+                      <span className="absolute right-2 top-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground shadow">
+                        <Check className="size-2.5" /> Equipped
+                      </span>
+                    )}
+                    {!equipped && item.isCustom && (
+                      <span className="absolute right-2 top-2 z-10 rounded-full border border-mint/40 bg-background/85 px-2 py-0.5 text-[10px] font-semibold text-mint">
+                        Custom
+                      </span>
+                    )}
+                    {!equipped && !item.isCustom && item.cost === 0 && (
+                      <span className="absolute right-2 top-2 z-10 rounded-full border border-primary/35 bg-background/85 px-2 py-0.5 text-[10px] font-semibold text-mint">
+                        Free
+                      </span>
+                    )}
+
+                    {/* Thumbnail preview on subtle alpha checkerboard */}
+                    <div
+                      className="relative flex aspect-square w-full items-center justify-center overflow-hidden p-2"
+                      style={CHECKER_STYLE}
+                    >
+                      <img
+                        src={item.src}
+                        alt={item.name}
+                        loading="lazy"
+                        className={cn(
+                          "h-full w-full object-contain transition duration-300 group-hover:scale-105",
+                          !owned && "opacity-75",
+                        )}
+                      />
+                    </div>
+
+                    {/* Metadata + Action */}
+                    <div className="flex flex-1 flex-col justify-between gap-2 border-t border-border/70 p-2.5">
+                      <div>
+                        <p className="truncate text-xs font-semibold text-foreground">{item.name}</p>
+                        <p className="text-[10px] text-muted-foreground">{catMeta.label}</p>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleItemAction(item)}
+                          disabled={!owned && !canAfford}
+                          aria-pressed={equipped}
+                          className={cn(
+                            "flex flex-1 items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition",
+                            equipped
+                              ? "border border-primary/50 bg-primary/20 text-mint hover:bg-destructive/15 hover:text-destructive hover:border-destructive/40"
+                              : owned
+                                ? "bg-glow text-primary-foreground hover:shadow-glow"
+                                : canAfford
+                                  ? "border border-primary/50 bg-primary/10 text-mint hover:bg-primary/25"
+                                  : "cursor-not-allowed border border-border/60 bg-background/40 text-muted-foreground opacity-65",
+                          )}
+                        >
+                          {equipped ? (
+                            "Remove"
+                          ) : owned ? (
+                            "Wear"
+                          ) : (
+                            <>
+                              {!canAfford && <Lock className="size-3" />} {item.cost} XP
+                            </>
+                          )}
+                        </button>
+
+                        {item.isCustom && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenUpload(item)}
+                              title={`Adjust ${item.name}`}
+                              aria-label={`Adjust ${item.name}`}
+                              className="rounded-lg border border-border p-1.5 text-muted-foreground hover:border-primary/50 hover:text-mint"
+                            >
+                              <SlidersHorizontal className="size-3" />
+                            </button>
+                            {isConfirmingDelete ? (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteCustom(item)}
+                                title="Confirm delete"
+                                aria-label={`Confirm delete ${item.name}`}
+                                className="rounded-lg bg-destructive px-2 py-1.5 text-[10px] font-semibold text-destructive-foreground"
+                              >
+                                Yes
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(item.id)}
+                                title={`Delete ${item.name}`}
+                                aria-label={`Delete ${item.name}`}
+                                className="rounded-lg border border-border p-1.5 text-muted-foreground hover:border-destructive/50 hover:text-destructive"
+                              >
+                                <Trash2 className="size-3" />
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Storage transparency note */}
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Wardrobe unlocks, custom PNG uploads, and saved outfits persist per student account in
+            browser storage (IndexedDB with local fallback) — independent of the Render backend
+            filesystem. Wearing clothes never changes XP, quiz scores, or mastery calculations.
+          </p>
         </div>
       </div>
     </Panel>
